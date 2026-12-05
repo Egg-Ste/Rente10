@@ -1,0 +1,886 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Forschungsboard Rente &amp; Vorsorge</title>
+<style>
+:root{--bg:#fff;--ink:#000;--mute:#3f4a52;--line:#000;--head:#e4f4fd;--card:#fff;--accent:#0a4ba8;--onacc:#fff;--danger:#b3360a;--warnbg:#fff4d6;--warnink:#4a3000;--warnline:#b26a00;--okbg:#e9f6ee;--ok:#2f8f4e;--col:#f3f6fa}
+@media (prefers-color-scheme:dark){:root{--bg:#12191f;--ink:#eef3f6;--mute:#b3c1cb;--line:#8fa3b1;--head:#25394a;--card:#1b252c;--accent:#7fbaff;--onacc:#0b1620;--danger:#ff9a72;--warnbg:#3a2f12;--warnink:#ffe9b0;--warnline:#d9a441;--okbg:#17331f;--ok:#5ac17a;--col:#18222a}}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Arial,"Helvetica Neue",Helvetica,sans-serif;font-size:16px;line-height:1.45;padding-top:env(safe-area-inset-top,0)}
+.wrap{max-width:1100px;margin:0 auto;padding:12px max(14px,env(safe-area-inset-left,0)) 40px}
+.hidden{display:none!important}
+h1,h2,h3,p{margin:0}
+label{display:block;font-size:13px;color:var(--mute);margin:0 0 3px}
+.note{color:var(--mute);font-size:14px}
+button,select,input,textarea{font:inherit;font-size:16px;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:6px;padding:8px 12px;min-height:44px;max-width:100%;touch-action:manipulation}
+input,textarea{width:100%}
+textarea{display:block;min-height:80px;resize:vertical}
+button{cursor:pointer;font-weight:700}
+button:active{transform:translateY(1px)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.primary{background:var(--accent);border-color:var(--accent);color:var(--onacc)}
+.quiet{font-weight:400;border-style:dashed}
+.danger{color:var(--danger);border-color:var(--danger)}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.grow{flex:1 1 220px;min-width:0}
+.titlebox{border:2px dashed var(--line);padding:12px 18px;text-align:center;margin-bottom:12px}
+.titlebox h1{font-size:clamp(22px,3.6vw,30px);font-weight:400}
+.titlebox .sub{color:var(--mute);font-size:15px;margin-top:2px}
+.box{border:2px solid var(--line);background:var(--card);margin-bottom:14px}
+.box>h2{background:var(--head);border-bottom:2px solid var(--line);padding:9px 14px;font-size:17px;display:flex;gap:10px;align-items:center}
+.box>h2 .n{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;border:2px solid var(--line);border-radius:50%;font-size:15px;flex:none;background:var(--card)}
+.box>.in{padding:12px 14px}
+details.blk{border:2px solid var(--line);margin:10px 0;background:var(--card)}
+details.blk>summary{background:var(--head);padding:9px 14px;font-weight:700;cursor:pointer;min-height:44px;display:flex;align-items:center;list-style:none}
+details.blk>summary::-webkit-details-marker{display:none}
+details.blk>summary::before{content:"\25B8";margin-right:10px;display:inline-block}
+details.blk[open]>summary::before{transform:rotate(90deg)}
+details.blk>.in{padding:12px 14px}
+.warn{border:2px solid var(--warnline);background:var(--warnbg);color:var(--warnink);padding:10px 14px;margin:10px 0}
+.gchip{display:inline-flex;align-items:center;justify-content:center;min-width:44px;height:44px;border:3px solid var(--line);font-size:24px;font-weight:700;line-height:1;flex:none}
+/* Kopfzeile */
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(250px,320px);gap:12px;margin-bottom:10px;align-items:stretch}
+.top .titlebox{margin:0;display:flex;align-items:center;justify-content:center;gap:14px;text-align:left}
+.timer{border:2px solid var(--line);padding:8px 12px;background:var(--head);display:flex;flex-direction:column;gap:6px}
+.timer .t{font-size:34px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1;text-align:center}
+.timer.alarm{background:var(--danger);color:#fff}
+.timer.alarm .t{color:#fff}
+.timer .btns{display:flex;gap:6px;justify-content:center;flex-wrap:wrap}
+.timer button{min-height:38px;padding:4px 10px;font-size:14px}
+/* Tabs */
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.tabs button{flex:1 1 150px;text-align:left;display:flex;flex-direction:column;gap:2px;padding:8px 12px}
+.tabs button small{font-weight:400;color:var(--mute);font-size:13px}
+.tabs button[aria-selected="true"]{background:var(--accent);color:var(--onacc);border-color:var(--accent)}
+.tabs button[aria-selected="true"] small{color:var(--onacc)}
+/* Sprintfrage */
+.frage{border:3px solid var(--accent);background:var(--head);padding:14px 16px;font-size:clamp(19px,2.8vw,24px);font-weight:700;margin-bottom:10px}
+.frage small{display:block;font-size:13px;color:var(--accent);margin-bottom:4px;font-weight:700}
+.muss{display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:start;padding:9px 0;border-bottom:1px solid var(--line)}
+.muss:last-child{border-bottom:0}
+.muss input[type=checkbox]{width:28px;height:28px;min-height:28px;margin-top:2px;accent-color:var(--accent)}
+.muss .ref{font-size:13px;color:var(--mute);white-space:nowrap}
+.bar{height:12px;border:2px solid var(--line);background:var(--card);border-radius:7px;overflow:hidden}
+.bar i{display:block;height:100%;background:var(--ok)}
+/* Chips */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{font-weight:400;padding:8px 14px;border-radius:22px}
+.chip[aria-pressed="true"]{background:var(--accent);color:var(--onacc);border-color:var(--accent);font-weight:700}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:760px){.two{grid-template-columns:1fr}.top{grid-template-columns:1fr}}
+.idea{display:block;width:100%;text-align:left;font-weight:400;margin:0 0 6px}
+/* Quellen */
+.qrow{display:grid;grid-template-columns:minmax(0,1fr) 90px auto;gap:8px;margin-bottom:8px;align-items:center}
+.qrow label{display:flex;align-items:center;gap:6px;margin:0;color:var(--ink);font-size:14px;white-space:nowrap}
+.qrow input[type=checkbox]{width:26px;height:26px;min-height:26px;accent-color:var(--accent)}
+/* Board */
+.stdchips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:8px;align-items:center}
+.phase{display:grid;grid-template-columns:74px 1fr auto;gap:10px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)}
+.phase:last-child{border-bottom:0}
+.phase b{font-variant-numeric:tabular-nums}
+.phase button{min-height:36px;padding:2px 10px;font-size:14px}
+.add{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) 110px auto;gap:8px;align-items:end;margin:10px 0}
+@media (max-width:760px){.add{grid-template-columns:1fr 1fr}.add .t{grid-column:1/-1}}
+.load{display:grid;gap:6px;margin:10px 0}
+.lrow{display:grid;grid-template-columns:130px 1fr 90px;gap:8px;align-items:center;font-size:14px}
+.lrow .bar i{background:var(--ok)}
+.lrow.warn2 .bar i{background:#d98a00}
+.lrow.over .bar i{background:var(--danger)}
+.lrow.over b{color:var(--danger)}
+.cols{display:grid;grid-template-columns:repeat(5,minmax(236px,1fr));gap:10px;overflow-x:auto;padding-bottom:10px;-webkit-overflow-scrolling:touch}
+.col{border:2px solid var(--line);background:var(--col);min-height:120px}
+.col>h3{background:var(--head);border-bottom:2px solid var(--line);padding:7px 10px;font-size:15px;display:flex;justify-content:space-between}
+.col>.cs{padding:8px;display:grid;gap:8px}
+.card{border:2px solid var(--line);background:var(--card);padding:8px;display:grid;gap:6px}
+.card .t{font-weight:700;min-height:52px;overflow:hidden;padding:6px 8px;resize:none;font-size:15px}
+.card .meta{display:grid;grid-template-columns:minmax(0,1fr) 72px 72px;gap:6px}
+.card .meta label{margin:0;font-size:11px;white-space:nowrap}
+.card .meta select,.card .meta input{padding:4px 6px;min-height:38px;font-size:15px}
+.card .mv{display:flex;gap:6px;justify-content:space-between}
+.card .mv button{min-height:38px;padding:2px 12px}
+.card.done{border-color:var(--ok)}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:10px 0}
+.stat div{border:2px solid var(--line);padding:8px 12px;background:var(--head)}
+.stat b{display:block;font-size:24px}
+/* Speichern */
+.savebar{position:sticky;bottom:0;margin-top:14px;padding:8px 12px;border:2px solid var(--line);background:var(--okbg);display:flex;gap:8px;flex-wrap:wrap;align-items:center;z-index:5}
+.savebar[data-s="warn"]{background:var(--warnbg);border-color:var(--warnline);color:var(--warnink)}
+.savebar .sp{flex:1 1 160px}
+.savebar button{min-height:38px;padding:4px 12px;font-size:14px}
+/* Start */
+.team{display:grid;gap:8px;margin-top:10px}
+.trow{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}
+.losgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px;margin-top:12px}
+.losteam{border:2px solid var(--line);background:var(--card);padding:10px 12px;display:flex;flex-direction:column;gap:6px}
+.losteam h3{display:flex;align-items:center;gap:10px;font-size:18px}
+.losteam ol{margin:0;padding-left:20px}
+.losteam .qr{align-self:center;background:#fff;padding:6px;border:1px solid #000}
+.losteam .qr svg{display:block;width:200px;height:200px}
+.toast{position:fixed;left:50%;bottom:70px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;max-width:90vw;z-index:50;font-size:15px}
+.ovl{position:fixed;inset:0;background:rgba(0,0,0,.55);display:flex;align-items:center;justify-content:center;z-index:60;padding:14px}
+.ovl .dlg{background:var(--card);border:2px solid var(--line);padding:16px;max-width:520px;width:100%;display:grid;gap:10px}
+ul.plain{margin:6px 0 0;padding-left:20px}
+ul.plain li{margin:3px 0}
+
+/* Board-Ansicht */
+.vtabs{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+.vtabs button{flex:1 1 160px;font-size:17px;padding:10px 12px;text-align:center}
+.vtabs button[aria-selected="true"]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.qline{border:2px solid var(--accent);background:var(--head);padding:8px 12px;margin-bottom:12px;font-weight:700}
+.qline small{display:block;color:var(--accent);font-weight:700;font-size:12px}
+.howto{border:2px dashed var(--line);padding:8px 12px;margin-bottom:10px;font-size:15px}
+.pchip{width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;font-size:13px;font-weight:700;border:3px solid var(--pc,#000);background:var(--card);color:var(--ink);flex:none}
+.pchip[aria-pressed="true"]{background:var(--pc);color:#fff}
+.pchip.pdrag{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;width:44px;height:44px;font-size:15px}
+.tps{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px}
+.tp{display:flex;gap:8px;align-items:center;border:2px solid var(--line);padding:6px 8px;background:var(--card)}
+.tpi{min-width:0;flex:1}
+.tpi b{display:block;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tpi small{font-size:12px;color:var(--mute)}
+.tpi .bar{height:9px;margin:2px 0}
+.tp.warn3 .bar i{background:#d98a00}
+.tp.over2 .bar i{background:var(--danger)}
+.teambar{margin:8px 0 12px}
+.teambar .note{margin-top:6px}
+.cols{align-items:start}
+.col .cs{min-height:110px}
+.col.over{outline:4px dashed var(--accent);outline-offset:-4px;background:var(--head)}
+.card.over{outline:4px solid var(--accent)}
+.card{padding:0;gap:0;overflow:hidden;grid-template-columns:minmax(0,1fr)}
+.card>.t{width:calc(100% - 16px)}
+.card .pchip{width:31px;height:31px;min-height:31px;font-size:11px;border-width:3px}
+.card>.t,.card>.who,.card>.meta{margin:6px 8px 0}
+.card>.tnote{margin:4px 8px 0;font-size:12px;line-height:1.3;color:var(--mute)}
+.card[data-g]{border-left-width:8px}
+.card[data-g=mat]{border-left-color:#0a6e8a}.card[data-g=muss]{border-left-color:#0a4ba8}.card[data-g=forsch]{border-left-color:#2f8f4e}.card[data-g=prod]{border-left-color:#7b4fbf}.card[data-g=abg]{border-left-color:#d98a00}.card[data-g=own]{border-left-color:#8a8a8a}
+.legend{font-size:13px;margin:0 0 8px;display:flex;gap:6px 14px;flex-wrap:wrap;align-items:center}
+.legend .lg::before{content:"";display:inline-block;width:12px;height:12px;margin-right:5px;vertical-align:-1px;background:#8a8a8a}
+.legend .lg[data-g=mat]::before{background:#0a6e8a}.legend .lg[data-g=muss]::before{background:#0a4ba8}.legend .lg[data-g=forsch]::before{background:#2f8f4e}.legend .lg[data-g=prod]::before{background:#7b4fbf}.legend .lg[data-g=abg]::before{background:#d98a00}
+.card>.meta{margin-bottom:8px}
+.grab{display:flex;justify-content:space-between;align-items:center;background:var(--head);border-bottom:2px solid var(--line);padding:2px 4px 2px 10px;min-height:36px;cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font-weight:700;font-size:14px;color:var(--mute)}
+.grab .x{min-height:30px;min-width:30px;padding:0;border:0;background:transparent;color:var(--danger);font-size:16px}
+.who{display:flex;gap:8px;align-items:center}
+.who select{flex:1;min-width:0;min-height:42px;font-weight:700}
+.pbadge{pointer-events:none;flex:none}
+.pchip.pnone{display:inline-flex;align-items:center;justify-content:center;border-style:dashed;color:var(--mute)}
+.card .meta{grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;align-items:end}
+.card .mv{display:flex;gap:4px}
+.card .mv button{min-height:38px;min-width:38px;padding:0}
+.ghost{position:fixed;z-index:90;pointer-events:none;opacity:.93;box-shadow:0 8px 22px rgba(0,0,0,.4);transform:rotate(2deg);margin:0;background:var(--card)}
+body.dragging{user-select:none;-webkit-user-select:none;cursor:grabbing}
+.col .empty{text-align:center;padding:14px 4px}
+.selrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:12px;border:2px solid var(--line);background:var(--head);padding:8px 12px}
+.selrow label{margin:0;font-weight:700}
+.selrow select{flex:1 1 260px;font-weight:700;font-size:17px;min-height:46px}
+table.mt{width:100%;border-collapse:collapse;margin:6px 0 8px}
+table.mt th{background:var(--head);border:2px solid var(--line);padding:6px 8px;text-align:left;font-size:14px}
+table.mt td{border:2px solid var(--line);padding:6px 8px;vertical-align:top}
+table.mt td.c{text-align:center;width:46px}
+table.mt td.n{width:34px;text-align:center;font-weight:700}
+table.mt td.m{font-size:13px;color:var(--mute);width:26%}
+table.mt td.c input[type=number]{width:100%;min-width:60px}
+table.mt td button{white-space:nowrap}
+table.tt tr.dn td{background:var(--okbg)}
+table.mt input[type=checkbox]{width:28px;height:28px;min-height:28px;accent-color:var(--accent)}
+table.mt select{min-height:40px}
+.wet{display:flex;gap:8px;flex-wrap:wrap}
+.wet button{flex:1 1 90px;min-height:56px;font-size:15px;display:flex;flex-direction:column;align-items:center;gap:2px}
+.wet button span{font-size:22px;line-height:1}
+.wet button[aria-pressed="true"]{background:var(--accent);color:var(--onacc);border-color:var(--accent)}
+.cnt{display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 10px}
+.cnt button{min-height:36px;padding:2px 10px;font-size:14px}
+.col>h3 small{display:block;font-weight:400;font-size:12px;color:var(--mute)}
+.col>h3 .r{text-align:right;white-space:nowrap}
+@media print{.savebar,.timer,.selrow{display:none}}
+</style></head>
+<body><div class="wrap">
+
+<!-- ============ START ============ -->
+<section id="start">
+  <div class="titlebox"><h1>Forschungsboard: Rente &amp; Vorsorge</h1><div class="sub" id="fq"></div></div>
+  <div class="box"><h2><span class="n">1</span>Euer Team</h2><div class="in">
+    <div class="row">
+      <div class="grow"><label for="gname">Teamname</label><input id="gname" maxlength="40" autocomplete="off" placeholder="z. B. Die Rentenretter"></div>
+    </div>
+    <label style="margin-top:12px">Teamsymbol (zeichnet es auch auf euer Arbeitsblatt)</label>
+    <div class="chips" id="symChips"></div>
+    <div class="team" id="teamForm"></div>
+    <p class="note" style="margin-top:8px">Jede Rolle gibt es einmal. Bei kleinen Teams übernehmt ihr mehrere Rollen. Was die Rollen tun, steht unten.</p>
+    <details class="blk"><summary>Was macht welche Rolle?</summary><div class="in" id="roleHelp"></div></details>
+    <div class="row" style="margin-top:12px"><button class="primary" id="goBoard">Board öffnen</button></div>
+    <p class="warn hidden" id="startWarn"></p>
+  </div></div>
+
+  <div class="box" id="savedBox"><h2>Schon ein Board angefangen?</h2><div class="in">
+    <div id="savedList"></div>
+    <div class="row" style="margin-top:8px"><button class="quiet" id="loadFile">Board aus Datei laden</button><input type="file" id="fileIn" accept=".json,application/json" class="hidden"></div>
+  </div></div>
+
+  <details class="blk" id="losBlk"><summary>Lehrkraft: Teams auslosen</summary><div class="in">
+    <p class="note" style="margin-bottom:8px">Namen einfügen, ein Name pro Zeile. Die Namen bleiben nur in diesem Browser. Jede Gruppe bekommt einen QR-Code, der Boardmanager scannt ihn mit der iPad-Kamera und das Team ist eingetragen.</p>
+    <label for="losNames">Namen der Klasse</label>
+    <textarea id="losNames" style="min-height:140px" spellcheck="false" placeholder="Ali&#10;Bea&#10;Can"></textarea>
+    <div class="row" style="margin-top:10px">
+      <div><label for="losSize">Personen pro Team</label><select id="losSize"><option>4</option><option selected>5</option><option>6</option></select></div>
+      <button class="primary" id="losGo">Teams auslosen</button><button class="quiet" id="losCopy">Ergebnis kopieren</button>
+    </div>
+    <p class="note" id="losInfo" style="margin-top:8px"></p><div id="losOut" class="losgrid"></div>
+  </div></details>
+</section>
+
+<!-- ============ BOARD ============ -->
+<section id="board" class="hidden">
+  <div class="top">
+    <div class="titlebox"><span class="gchip" id="gchip"></span><div><h1 id="tname"></h1><div class="sub" id="tmem"></div></div></div>
+    <div class="timer" id="timer"><div class="t" id="tdisp">00:00</div>
+      <div class="btns"><button id="tMinus">−1</button><button id="tToggle" class="primary">Start</button><button id="tPlus">+1</button><button id="tReset" class="quiet">0</button></div></div>
+  </div>
+  <div class="selrow" id="tabs"></div>
+  <div id="view"></div>
+  <div class="savebar" id="savebar" data-s="ok"><span class="sp" id="saveMsg">Gespeichert.</span>
+    <button id="exp">Als Datei sichern</button><button id="impBtn" class="quiet">Datei laden</button><button id="newTeam" class="quiet danger">Anderes Team</button></div>
+</section>
+</div>
+<div id="toastHost"></div>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" async></script>
+<script>
+var DATA = {"reihe": "Rente & Vorsorge", "stand": "Stand der Zahlen: 29.11.2026", "frage": "Bekommen wir noch Rente – und was müssen wir selbst tun?", "arbeitszeit": 90, "rollen": [["Produktchef", "hat die Sprintfrage im Blick und entscheidet im Zweifel, was ins Produkt kommt"], ["Teamcoach", "sorgt dafür, dass alle mitarbeiten, und hilft bei Streit"], ["Boardmanager", "hält das Board aktuell und trägt Aufgaben, Schätzungen und Zeiten ein"], ["Zeitwächter", "achtet auf die Uhr: Daily, Zwischenstände, Abgabe"], ["Qualitätsprüfer", "prüft vor der Abgabe, ob alle Muss-Fragen beantwortet und alle Quellen genannt sind"]], "formate": [{"key": "ratgeber", "name": "Ratgeber (Heft oder Broschüre)", "kurz": "Ratgeber", "mindest": ["Titelseite, Inhaltsverzeichnis, mindestens 5 Seiten mit klarer Gliederung", "Fachbegriffe-Kasten und Quellenliste am Ende", "Jede Seite beantwortet eine Frage aus eurer Zielgruppe (Überschrift als Frage)"], "schritte": [["Zielgruppe und Gliederung festlegen", 10], ["Texte schreiben (pro Seite)", 15], ["Zahlen, Rechnungen und Beispiele einbauen", 15], ["Layout und Gestaltung", 20], ["Quellen, Fachbegriffe, Merkblatt", 10], ["Gegenlesen und verbessern", 10]], "tipps": ["Kurze Absätze, eine Idee pro Absatz. Eine Zahl mit Beispiel erklärt mehr als drei Sätze.", "Legt zuerst Farben, Schrift und Symbole fest. Dann sieht es später einheitlich aus.", "Lest euren Ratgeber einer Person aus einem anderen Team vor: Versteht sie alles?"], "falle": "Zu viel Text, zu wenig Struktur. Oder: schön gestaltet, aber ohne Quellen und Zahlen.", "tools": "z. B. Pages, Keynote, GoodNotes, Canva (falls an eurer Schule freigeschaltet)"}, {"key": "video", "name": "Erklärvideo (2 bis 4 Minuten)", "kurz": "Erklärvideo", "mindest": ["Drehbuch oder Storyboard (vor dem Filmen)", "Klare Struktur: Frage, Erklärung mit Beispiel und Zahl, Fazit", "Quellen im Abspann oder in der Videobeschreibung; gute Verständlichkeit (Ton!)"], "schritte": [["Drehbuch / Storyboard schreiben", 20], ["Bilder, Grafiken, Beispiele vorbereiten", 20], ["Sprechen und aufnehmen", 20], ["Schneiden und Ton prüfen", 20], ["Quellen, Abspann, Merkblatt", 10]], "tipps": ["Pro Szene ein Gedanke. Schreibt kurze Sätze, die man gut sprechen kann.", "Zahlen zeigen (eingeblendet oder gemalt), nicht nur sagen.", "Nehmt in einem ruhigen Raum auf. Schlechter Ton macht jedes Video schlecht."], "falle": "Zu viel auf einmal wollen. Lieber 3 Minuten klar als 8 Minuten verwirrend.", "tools": "z. B. Clips, iMovie, Keynote als Zeichenfläche, Bildschirmaufnahme (fragt, was freigeschaltet ist)"}, {"key": "podcast", "name": "Podcast (4 bis 6 Minuten)", "kurz": "Podcast", "mindest": ["Skript mit Rollen (z. B. Moderation und Gast) und Einstiegsfrage", "Mindestens eine Zahl, ein Beispiel und eine Meinung, jeweils erklärt", "Quellen genannt (im Gespräch oder in der Beschreibung); Merkblatt dazu"], "schritte": [["Idee, Rollen und Gliederung", 10], ["Skript oder Stichpunkte schreiben", 25], ["Probe sprechen", 10], ["Aufnehmen (und bei Bedarf neu)", 25], ["Schneiden, Titel, Quellen, Merkblatt", 20]], "tipps": ["Ein Gespräch mit Fragen und Antworten ist leichter zu hören als ein Vortrag.", "Erklärt Fachbegriffe sofort, wenn sie das erste Mal vorkommen.", "Eine Hörerfrage („Wie viel bleibt mir von 2.250 € brutto?“) macht den Einstieg lebendig."], "falle": "Vorlesen statt sprechen. Das klingt steif und die Hörer*innen schalten ab.", "tools": "z. B. Sprachmemos, GarageBand (fragt, was freigeschaltet ist)"}, {"key": "infoseite", "name": "Infoseite (digitale Mini-Website)", "kurz": "Infoseite", "mindest": ["Startseite mit der Sprintfrage und mindestens drei Unterseiten oder Abschnitte", "Klare Navigation: man findet jede Muss-Antwort in zwei Klicks", "Quellenseite und Merkblatt zum Herunterladen"], "schritte": [["Struktur und Menü skizzieren (Papier!)", 15], ["Texte und Zahlen vorbereiten", 25], ["Bauen und Gestalten", 30], ["Grafiken, Rechner oder Quiz einbauen", 10], ["Testen, Quellen, Merkblatt", 10]], "tipps": ["Eine Seite = eine Frage. Haltet Texte kurz und baut Zwischenüberschriften ein.", "Testet die Seite auf einem anderen Gerät und lasst jemanden außerhalb des Teams klicken.", "Ein kleiner Rechner oder ein Quiz macht die Seite interaktiv, ist aber kein Muss."], "falle": "Zu viel Technik, zu wenig Inhalt. Fangt mit dem Text an, nicht mit dem Design.", "tools": "z. B. Pages oder Keynote als Seite, Canva-Website, Teams-Seite (falls freigeschaltet)"}, {"key": "quiz", "name": "Quiz- oder Lernspiel", "kurz": "Quiz / Lernspiel", "mindest": ["Mindestens 12 Fragen oder Aufgaben, die alle Muss-Fragen abdecken", "Spielregeln auf einer Seite und Lösungsblatt mit Erklärungen", "Ein Probelauf mit einem anderen Team, danach verbessert"], "schritte": [["Spielidee und Regeln festlegen", 15], ["Fragen und Aufgaben schreiben", 30], ["Lösungen mit Quellen ausarbeiten", 15], ["Spielmaterial gestalten", 20], ["Probelauf und Verbesserung", 10]], "tipps": ["Mischt Wissensfragen, Rechenaufgaben und Streitfragen („Was meint ihr?“).", "Zu jeder Frage gehört eine kurze Erklärung, nicht nur die richtige Antwort.", "Spiele, bei denen man zusammen etwas entscheiden muss, bleiben besser im Kopf."], "falle": "Fragen, die man nur durch Raten löst. Gute Fragen verlangen Verstehen.", "tools": "z. B. Kartenspiel auf Papier, Quiz in Keynote, Rätselpfad, Brettspiel"}, {"key": "plakat", "name": "Infografik-Plakat (oder Plakat-Serie)", "kurz": "Infografik", "mindest": ["Eine Hauptaussage, die man in 5 Sekunden versteht", "Mindestens eine eigene Grafik oder ein Diagramm mit Beschriftung und Jahr", "Quellenzeile und Merkblatt (Antworten auf die Muss-Fragen) dazu"], "schritte": [["Hauptaussage und Zahlen auswählen", 15], ["Skizze auf Papier", 10], ["Diagramm oder Grafik bauen", 25], ["Texte kürzen und Layout", 25], ["Quellen, Merkblatt, Gegenlesen", 15]], "tipps": ["Weniger ist mehr: Eine Zahl groß ist besser als zehn Zahlen klein.", "Achtet auf Achsenbeschriftung und Einheit (€, %, Jahre).", "Fragt jemanden: „Was ist die Aussage?“ Wenn die Antwort falsch ist, überarbeitet ihr."], "falle": "Plakat als Textwand. Dann hätte man auch einen Text schreiben können.", "tools": "z. B. Keynote, GoodNotes, Canva (falls freigeschaltet), Papier und Stifte"}, {"key": "szene", "name": "Beratungsszene (gespielt und gefilmt)", "kurz": "Beratungsszene", "mindest": ["Szene von 3 bis 5 Minuten mit mindestens zwei Rollen (z. B. Beratung bei der Bank, Gespräch Azubi und Chef)", "Mindestens eine Rechnung und ein Streitpunkt kommen im Gespräch vor", "Nach der Szene eine Zusammenfassung (Text oder Einblendung) und Quellen"], "schritte": [["Situation und Rollen festlegen", 10], ["Inhalte und Rechnung vorbereiten", 20], ["Dialog schreiben", 20], ["Proben und filmen", 25], ["Schneiden, Zusammenfassung, Quellen", 15]], "tipps": ["Schreibt zuerst auf, was das Publikum nach der Szene wissen soll. Dann den Dialog.", "Eine Person fragt „dumm“, die andere erklärt. So wird alles verständlich.", "Seid ehrlich: Gute Beratung nennt auch Risiken und Grenzen."], "falle": "Schauspiel ohne Inhalt. Die Fachinformation muss im Gespräch stecken.", "tools": "z. B. Kamera-App, Clips, iMovie"}], "eigene": "Eigene Idee (vorher kurz mit der Lehrkraft absprechen)", "wege": ["Quellen recherchieren", "Umfrage", "Interview", "Rechnen und Modell"], "grund": [["Infopool lesen und Muss-Fragen klären", 20], ["Eigene Forschung planen und durchführen", 25], ["Eigene Forschung auswerten und darstellen", 15], ["Quellen prüfen und Quellenliste schreiben", 10], ["Merkblatt mit den Muss-Antworten schreiben", 15], ["Produkt von einem anderen Team testen lassen", 10], ["Review vorbereiten (Produkt aufbauen, kurz zeigen)", 10]], "krit": ["Alle Muss-Fragen sind richtig und in eigenen Worten beantwortet", "Jede Zahl hat Jahr und Quelle, eine Quelle haben wir selbst geprüft", "Unsere eigene Forschung ist sichtbar ausgewertet", "Die Zielgruppe versteht es (ein anderes Team hat es getestet)", "Unser Format erfüllt seine Mindestanforderungen", "Das Merkblatt liegt dem Produkt bei"], "ablauf": [[[5, "Sprintfrage und Auftrag lesen, erste Ideen sammeln"], [10, "Planning: Aufgaben sammeln, schätzen, verteilen"], [30, "Arbeiten"]], [[3, "Daily: Was haben wir geschafft? Was ist heute dran? Wo hakt es?"], [42, "Arbeiten"]], [[3, "Daily"], [17, "Arbeiten und fertigstellen"], [5, "Check: Qualitätsprüfer prüft Muss-Fragen und Quellen"], [15, "Sprint Review: Produkte zeigen, Rückmeldung geben und bekommen, Abnahme"], [5, "Retro: Was lief gut? Was ändern wir? Schätzung und Wirklichkeit vergleichen"]]], "sprints": {"1": {"nr": 1, "name": "Sprint 1 · Sozialstaat", "kurz": "Sozialstaat", "std": [2, 3, 4], "pool": "Infopool_S1_Sozialstaat", "frage": "Max zahlt jeden Monat 484 € Sozialabgaben. Was bekommt er dafür – und wo reicht der Sozialstaat nicht aus?", "auftrag": "Erklärt Jugendlichen, die bald ihr erstes Praktikum oder ihren ersten Job haben, was auf einer Lohnabrechnung steht und wie der Sozialstaat funktioniert. Ihr entscheidet, für wen ihr das macht, in welcher Form ihr es zeigt und was ihr besonders genau untersucht.", "muss": ["Was steht auf Max’ Lohnabrechnung? Nennt die vier Sozialversicherungen auf der Abrechnung, rechnet ihre Beiträge nach (Prozentsatz × Steuer-Brutto) und sagt, was der Arbeitgeber dazuzahlt.", "Wie funktioniert die Rentenversicherung (Umlageverfahren, Generationenvertrag)? Wie viel Monatsrente erwirbt Max in einem Jahr – und reicht das?", "Was heißt Solidarprinzip in der Krankenversicherung, was heißt „Teilkasko“ bei der Pflegeversicherung und wie lange zahlt die Arbeitslosenversicherung?", "Welche drei Prinzipien gibt es (Versicherung, Versorgung, Fürsorge)? Erklärt jedes an einem Beispiel. Warum wird bei der Fürsorge die Bedürftigkeit geprüft?", "Warum zahlen Gutverdienende einen kleineren Anteil ihres Lohns (Beitragsbemessungsgrenze)? Findet ihr das gerecht?", "Was gehört zum Existenzminimum – und worüber streitet die Politik bei der neuen Grundsicherung? Nennt Argumente beider Seiten."], "refs": ["M0, 1.1 bis 1.5", "1.1", "1.2 bis 1.4", "1.6, 1.7", "1.8", "1.9, 1.10"], "forschung": ["Umfrage in Jahrgang 9/10 oder in der Familie: Wie viel von 2.250 € brutto glauben Menschen, dass bei Max ankommt? (Schätzung vorher, Auflösung nachher)", "Interview mit einer Person, die eine Lohnabrechnung kennt (Eltern, Azubi, Ausbilder*in): Was war für dich überraschend? (freiwillig, ohne echte Zahlen zu zeigen)", "Recherche: Was kostet ein Platz im Pflegeheim in unserer Region und wer zahlt, wenn das Geld nicht reicht?", "Rechnen: Wie sieht Max’ Abrechnung bei 3.500 € brutto aus? Was ändert sich durch die Beitragsbemessungsgrenze?"], "levelup": ["Findet heraus, warum die Sozialversicherung 1883 eingeführt wurde, und vergleicht die Gründe mit heute (Schulbuch Kapitel 4.2.1).", "Vergleicht Arbeitslosengeld und Grundsicherung: Wer bekommt was, wie lange, mit welcher Prüfung?", "Bewertet: Welche der vier Versicherungen ist für Jugendliche am wichtigsten? Begründet mit einem Kriterium."], "aufgaben": [["Infopool lesen: Überblick verschaffen", 15, "Material: Infopool S1 Sozialstaat (Arbeitsblatt in GoodNotes)", "mat"], ["Muss-Frage 1: Lohnabrechnung: vier Versicherungen nachrechnen", 20, "Muss-Frage · Material: M0, 1.1 bis 1.5", "muss"], ["Muss-Frage 2: Rentenversicherung: Umlageverfahren und Monatsrente", 15, "Muss-Frage · Material: 1.1", "muss"], ["Muss-Frage 3: Solidarprinzip, Teilkasko, Arbeitslosengeld erklären", 15, "Muss-Frage · Material: 1.2 bis 1.4", "muss"], ["Muss-Frage 4: Drei Prinzipien: Versicherung, Versorgung, Fürsorge", 15, "Muss-Frage · Material: 1.6, 1.7", "muss"], ["Muss-Frage 5: Beitragsbemessungs­grenze: Ist das gerecht?", 10, "Muss-Frage · Material: 1.8", "muss"], ["Muss-Frage 6: Existenzminimum und Streit um die Grundsicherung", 15, "Muss-Frage · Material: 1.9, 1.10", "muss"], ["Eigene Forschungsfrage festlegen", 10, "Eigene Forschung · Ideen und Wege: Bereich „Euer Produkt und eure Forschung“", "forsch"], ["Eigene Forschung planen (Methode, Fragen, wen fragen?)", 15, "Eigene Forschung · Ideen und Wege: Bereich „Euer Produkt und eure Forschung“", "forsch"], ["Eigene Forschung durchführen (Umfrage, Interview, Recherche, Rechnung)", 30, "Eigene Forschung · Ideen und Wege: Bereich „Euer Produkt und eure Forschung“", "forsch"], ["Eigene Forschung auswerten und Ergebnis aufschreiben", 20, "Eigene Forschung · Ideen und Wege: Bereich „Euer Produkt und eure Forschung“", "forsch"], ["Format und Produktidee festlegen", 10, "Produkt · Mindestanforderungen im Bereich „Euer Produkt und eure Forschung“", "prod"], ["Produkt planen (Gliederung, Skizze oder Drehbuch)", 15, "Produkt · Tipp: Aufgaben für euer Format vorschlagen lassen", "prod"], ["Produkt bauen (Entwurf)", 40, "Produkt", "prod"], ["Produkt fertigstellen und verbessern", 25, "Produkt", "prod"], ["Produkt von einem anderen Team testen lassen", 10, "Produkt · Rückmeldung notieren", "prod"], ["Quellen prüfen und Quellenliste schreiben", 15, "Abgabe · Quellencheck auf eurer Auftragsseite, Zahlen immer mit Jahr", "abg"], ["Merkblatt mit den Muss-Antworten schreiben", 20, "Abgabe · Merkblatt auf eurer Auftragsseite", "abg"], ["Review vorbereiten (Produkt zeigen, Rückmeldung einholen)", 15, "Abgabe · Check: Qualitätsprüfer geht die Liste durch", "abg"]]}, "2": {"nr": 2, "name": "Sprint 2 · Rente unter Druck", "kurz": "Rente unter Druck", "std": [5, 6, 7], "pool": "Infopool_S2_Rente_unter_Druck", "frage": "Warum wird die Rente knapp – und welche Stellschrauben hat die Politik?", "auftrag": "Erklärt Jugendlichen, warum über die Rente gestritten wird und welche Lösungen es gibt. Am Ende steht eure Empfehlung: ein Reformpaket aus mindestens zwei Stellschrauben, mit Begründung. Wer ist eure Zielgruppe und wie überzeugt ihr sie?", "muss": ["Warum wird es für das Umlageverfahren enger? Erklärt drei Ursachen (weniger Beitragszahler je Rentner, längere Rentenbezugsdauer, weniger Geburten) mit je einer Zahl.", "Was ist das Rentenniveau und was ist die Haltelinie? Warum kann das Rentenniveau sinken, obwohl die Rente in Euro steigt?", "Wer bezahlt die Rente außer den Beschäftigten und Arbeitgebern – und warum?", "Wer hat im Alter besonders wenig? Zeigt an mindestens zwei Beispielen mit Rechnung, warum (z. B. Teilzeit und Kinder, Minijob, früher in Rente, Frauen).", "Nennt mindestens vier Stellschrauben (Beitragssatz, Rentenniveau, Rentenalter, Steuerzuschuss, mehr Einzahlende) und erklärt, wer jeweils zahlt oder verzichtet.", "Welches Reformpaket schlagt ihr vor (mindestens zwei Stellschrauben)? Begründet mit einem Kriterium wie Gerechtigkeit zwischen den Generationen und nennt den Stand: Was ist beschlossen, was nur Vorschlag?"], "refs": ["2.1 bis 2.3", "2.4, 2.12", "2.5, 2.14", "2.6 bis 2.10", "2.11 bis 2.15", "2.11 bis 2.15"], "forschung": ["Umfrage: Wie viele Beitragszahler glauben Menschen, kommen heute auf einen Rentner? Vergleicht mit der Zahl aus dem Infopool.", "Interview mit einer Rentnerin oder einem Rentner (oder Großeltern): Wie hat sich das Leben im Alter verändert? Was wünscht er oder sie sich von der Politik?", "Recherche: Was schlagen die Parteien zur Rente vor? Vergleicht zwei Wahlprogramme anhand von Beitragssatz, Rentenniveau und Rentenalter.", "Recherche: Wie machen es andere Länder (z. B. Österreich, Niederlande, Schweden)? Was könnte Deutschland übernehmen?"], "levelup": ["Vergleicht Beamtenpension und gesetzliche Rente an einem Beispiel. Warum ist der Vergleich schwierig?", "Rechnet am Modell, was ein Jahr früher oder später in Rente für die Rentenkasse und für die Rente bedeutet.", "Prüft eine Behauptung aus den Medien zur Rente mit dem Quellencheck. Was stimmt, was ist verkürzt?"], "aufgaben": [["Infopool lesen: Überblick verschaffen", 15, "Material: Infopool S2 Rente unter Druck (Arbeitsblatt in GoodNotes)", "mat"], ["Muss-Frage 1: Drei Ursachen für den Druck aufs Umlageverfahren", 20, "Muss-Frage · Material: 2.1 bis 2.3", "muss"], ["Muss-Frage 2: Rentenniveau und Haltelinie erklären", 15, "Muss-Frage · Material: 2.4, 2.12", "muss"], ["Muss-Frage 3: Wer zahlt die Rente außer Beschäftigten und Arbeitgebern?", 10, "Muss-Frage · Material: 2.5, 2.14", "muss"], ["Muss-Frage 4: Wer hat im Alter wenig? Zwei Beispiele mit Rechnung", 20, "Muss-Frage · Material: 2.6 bis 2.10", "muss"], ["Muss-Frage 5: Mindestens vier Stellschrauben und wer zahlt", 15, "Muss-Frage · Material: 2.11 bis 2.15", "muss"], ["Muss-Frage 6: Reformpaket vorschlagen und begründen (mit Stand)", 20, "Muss-Frage · Material: 2.11 bis 2.15", "muss"], ["Eigene Forschungsfrage festlegen", 10, "Eigene Forschung · Ideen und Wege: Bereich „Euer Produkt und eure Forschung“", "forsch"], ["Eigene Forschung planen (Methode, Fragen, wen fragen?)", 15, "Eigene Forschung · Ideen und Wege: Bereich „Euer Produkt und eure Forschung“", "forsch"], ["Eigene Forschung durchführen (Umfrage, Interview, Recherche, Rechnung)", 30, "Eigene Forschung · Ideen und Wege: Bereich „Euer Produkt und eure Forschung“", "forsch"], ["Eigene Forschung auswerten und Ergebnis aufschreiben", 20, "Eigene Forschung · Ideen und Wege: Bereich „Euer Produkt und eure Forschung“", "forsch"], ["Format und Produktidee festlegen", 10, "Produkt · Mindestanforderungen im Bereich „Euer Produkt und eure Forschung“", "prod"], ["Produkt planen (Gliederung, Skizze oder Drehbuch)", 15, "Produkt · Tipp: Aufgaben für euer Format vorschlagen lassen", "prod"], ["Produkt bauen (Entwurf)", 40, "Produkt", "prod"], ["Produkt fertigstellen und verbessern", 25, "Produkt", "prod"], ["Produkt von einem anderen Team testen lassen", 10, "Produkt · Rückmeldung notieren", "prod"], ["Quellen prüfen und Quellenliste schreiben", 15, "Abgabe · Quellencheck auf eurer Auftragsseite, Zahlen immer mit Jahr", "abg"], ["Merkblatt mit den Muss-Antworten schreiben", 20, "Abgabe · Merkblatt auf eurer Auftragsseite", "abg"], ["Review vorbereiten (Produkt zeigen, Rückmeldung einholen)", 15, "Abgabe · Check: Qualitätsprüfer geht die Liste durch", "abg"]]}, "3": {"nr": 3, "name": "Sprint 3 · Vorsorge", "kurz": "Vorsorge", "std": [8, 9, 10], "pool": "Infopool_S3_Vorsorge", "frage": "Reicht die gesetzliche Rente für uns – und was können wir mit 15 oder 16 schon tun?", "auftrag": "Gebt Jugendlichen einen Rat, wie sie fürs Alter vorsorgen können: konkret, mit eigener Rechnung und ehrlich über Risiken und Grenzen. Was würdet ihr einem 16-Jährigen heute wirklich empfehlen?", "muss": ["Was ist die Rentenlücke? Rechnet am Beispiel Max, wie viel Prozent seines Nettolohns die gesetzliche Rente später ersetzt, und erklärt, warum das etwas anderes ist als das Rentenniveau von 48 %.", "Erklärt die drei Schichten der Altersvorsorge mit je einem Beispiel (auch Betriebsrente und Altersvorsorgedepot ab 2027).", "Zeigt mit einer eigenen Rechnung den Zinseszins-Effekt: Warum ist früher anfangen besser (z. B. mit 25 statt mit 35)?", "Erklärt Inflation, Rendite und Risiko: Warum kann ein Sparbuch real Geld verlieren – und warum ist „nur Aktien“ auch kein Freifahrtschein?", "Was ändert sich für Azubis, Studierende und Selbstständige bei der Rente? Nennt mindestens zwei Unterschiede.", "Euer Rat: Was empfehlt ihr einem 16-Jährigen (drei Tipps mit Begründung)? Nennt auch, was noch nicht sicher ist (z. B. Frühstart-Rente: Bundestag beschlossen, Bundesrat offen)."], "refs": ["3.1", "3.2, 3.4, 3.9", "3.3", "3.5", "3.6 bis 3.8", "3.9, 3.10"], "forschung": ["Umfrage: Wie viel Prozent ihres Nettolohns glauben Menschen später als gesetzliche Rente zu bekommen? Vergleicht mit Max (Rentenlücke).", "Interview mit einer Beratungsperson (Bank, Verbraucherzentrale, Betriebsrat) oder mit jemandem, der privat vorsorgt: Wann hast du angefangen und warum?", "Rechnen: Baut einen eigenen Sparplan-Rechner (Tabellenkalkulation) und vergleicht drei Renditen. Was passiert bei 1 %, 2,5 % und 6 %?", "Recherche: Was ist heute schon klar beim Altersvorsorgedepot und bei der Frühstart-Rente? Was ist noch offen? Prüft den aktuellen Stand."], "levelup": ["Vergleicht die drei Depot-Arten des Altersvorsorgedepots (Garantie, ohne Garantie, Standard) nach Sicherheit, Chancen und Kosten.", "Erstellt einen Sparplan für euch selbst (Betrag, Dauer, Rendite) und schreibt dazu, was dagegen sprechen könnte.", "Prüft eine Werbung für ein Vorsorgeprodukt mit dem Quellencheck: Was wird versprochen, was wird verschwiegen?"], "aufgaben": [["Infopool lesen: Überblick verschaffen", 15, "Material: Infopool S3 Vorsorge (Arbeitsblatt in GoodNotes)", "mat"], ["Muss-Frage 1: Rentenlücke bei Max berechnen", 20, "Muss-Frage · Material: 3.1", "muss"], ["Muss-Frage 2: Drei Schichten der Altersvorsorge mit Beispielen", 15, "Muss-Frage · Material: 3.2, 3.4, 3.9", "muss"], ["Muss-Frage 3: Zinseszins selbst berechnen: früher anfangen", 20, "Muss-Frage · Material: 3.3", "muss"], ["Muss-Frage 4: Inflation, Rendite und Risiko erklären", 15, "Muss-Frage · Material: 3.5", "muss"], ["Muss-Frage 5: Azubis, Studierende, Selbstständige: Unterschiede", 10, "Muss-Frage · Material: 3.6 bis 3.8", "muss"], ["Muss-Frage 6: Euer Rat an einen 16-Jährigen (drei Tipps, Stand)", 20, "Muss-Frage · Material: 3.9, 3.10", "muss"], ["Eigene Forschungsfrage festlegen", 10, "Eigene Forschung · Ideen und Wege: Bereich „Euer Produkt und eure Forschung“", "forsch"], ["Eigene Forschung planen (Methode, Fragen, wen fragen?)", 15, "Eigene Forschung · Ideen und Wege: Bereich „Euer Produkt und eure Forschung“", "forsch"], ["Eigene Forschung durchführen (Umfrage, Interview, Recherche, Rechnung)", 30, "Eigene Forschung · Ideen und Wege: Bereich „Euer Produkt und eure Forschung“", "forsch"], ["Eigene Forschung auswerten und Ergebnis aufschreiben", 20, "Eigene Forschung · Ideen und Wege: Bereich „Euer Produkt und eure Forschung“", "forsch"], ["Format und Produktidee festlegen", 10, "Produkt · Mindestanforderungen im Bereich „Euer Produkt und eure Forschung“", "prod"], ["Produkt planen (Gliederung, Skizze oder Drehbuch)", 15, "Produkt · Tipp: Aufgaben für euer Format vorschlagen lassen", "prod"], ["Produkt bauen (Entwurf)", 40, "Produkt", "prod"], ["Produkt fertigstellen und verbessern", 25, "Produkt", "prod"], ["Produkt von einem anderen Team testen lassen", 10, "Produkt · Rückmeldung notieren", "prod"], ["Quellen prüfen und Quellenliste schreiben", 15, "Abgabe · Quellencheck auf eurer Auftragsseite, Zahlen immer mit Jahr", "abg"], ["Merkblatt mit den Muss-Antworten schreiben", 20, "Abgabe · Merkblatt auf eurer Auftragsseite", "abg"], ["Review vorbereiten (Produkt zeigen, Rückmeldung einholen)", 15, "Abgabe · Check: Qualitätsprüfer geht die Liste durch", "abg"]]}}};
+var KEY = "scrum-rente-k10-v4::";
+var SYMS = [["●","#0a4ba8","#ffffff","Kreis"],["▲","#c2410c","#ffffff","Dreieck"],["■","#2f8f4e","#ffffff","Quadrat"],["◆","#d98a00","#000000","Raute"],["★","#7b4fbf","#ffffff","Stern"],["♥","#e8431f","#ffffff","Herz"]];
+var ROLES = DATA.rollen.map(function (r) { return r[0]; });
+var ROLES_X = ROLES.concat(["Forscher*in"]);
+var S = null, mem = {}, storeOk = true;
+
+function $(id) { return document.getElementById(id); }
+function el(tag, props) {
+  var e = document.createElement(tag);
+  props = props || {};
+  Object.keys(props).forEach(function (k) {
+    var v = props[k];
+    if (k === "class") e.className = v;
+    else if (k === "text") e.textContent = v;
+    else if (k.slice(0, 2) === "on") e.addEventListener(k.slice(2), v);
+    else if (k === "value") e.value = v;
+    else if (k === "checked") e.checked = !!v;
+    else if (v === true) e.setAttribute(k, "");
+    else if (v !== false && v != null) e.setAttribute(k, v);
+  });
+  function add(c) {
+    if (c == null || c === false) return;
+    if (Array.isArray(c)) { c.forEach(add); return; }
+    e.appendChild(typeof c === "string" || typeof c === "number" ? document.createTextNode(String(c)) : c);
+  }
+  for (var i = 2; i < arguments.length; i++) add(arguments[i]);
+  return e;
+}
+function esc(s) { return String(s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+function lsGet(k) { try { var v = localStorage.getItem(k); return v; } catch (e) { storeOk = false; return mem[k] || null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); mem[k] = v; return true; } catch (e) { storeOk = false; mem[k] = v; return false; } }
+function toast(t, ms) {
+  var n = el("div", { class: "toast", role: "status", text: t }); $("toastHost").appendChild(n);
+  setTimeout(function () { if (n.parentNode) n.parentNode.removeChild(n); }, ms || 4000);
+}
+function uid() { return "b" + Date.now().toString(36) + Math.floor(Math.random() * 1e4).toString(36); }
+function b64e(str) { return btoa(unescape(encodeURIComponent(str))).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, ""); }
+function b64d(str) { str = str.replace(/-/g, "+").replace(/_/g, "/"); while (str.length % 4) str += "="; return decodeURIComponent(escape(atob(str))); }
+function copyText(t, ok, fail) {
+  if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, fail); else fail();
+}
+function dialog(msg, text) {
+  var o = el("div", { class: "ovl" }), ta = el("textarea", { readonly: true, value: text || "" });
+  var d = el("div", { class: "dlg" }, el("p", { text: msg }), ta, el("button", { class: "primary", text: "Schließen", onclick: function () { document.body.removeChild(o); } }));
+  o.appendChild(d); document.body.appendChild(o); ta.focus(); ta.select();
+}
+
+function ask(msg, yes, label) {
+  var o = el("div", { class: "ovl" });
+  function close() { if (o.parentNode) o.parentNode.removeChild(o); }
+  o.appendChild(el("div", { class: "dlg", role: "dialog", "aria-modal": "true" }, el("p", { text: msg }),
+    el("div", { class: "row" }, el("button", { class: "primary", text: label || "Ja", onclick: function () { close(); yes(); } }), el("button", { class: "quiet", text: "Abbrechen", onclick: close }))));
+  document.body.appendChild(o);
+}
+
+/* ---------- Zustand ---------- */
+function seedTasks(n) {
+  return (DATA.sprints[n].aufgaben || []).map(function (a) { return { id: uid(), t: a[0], who: "", est: a[1], act: 0, col: "backlog", note: a[2], g: a[3] }; });
+}
+function newSprint(n) {
+  return { seeded: 1, fmt: "", eigene: "", ziel: "", schwer: "", fFrage: "", fWege: [], fNotiz: "", muss: [0, 0, 0, 0, 0, 0], tasks: n ? seedTasks(n) : [], quellen: [{ t: "", j: "", ok: 0 }],
+    std: 1, daily: { 1: "", 2: "", 3: "" }, refl: { 1: "", 2: "", 3: "" }, wetter: { 1: "", 2: "", 3: "" }, krit: [0, 0, 0, 0, 0, 0], sterne: "", wunsch: "", gut: "", aend: "", selbst: "" };
+}
+function newState(team) {
+  return { v: 4, id: uid(), team: team, tab: 1, view: 1, tview: 0, sp: { 1: newSprint(1), 2: newSprint(2), 3: newSprint(3) }, fin: { beste: "", antwort: "", schaetz: "", lern: "" }, ts: Date.now() };
+}
+function sp() { return S.sp[S.tab]; }
+function save() {
+  S.ts = Date.now();
+  var ok = lsSet(KEY + S.id, JSON.stringify(S)) && lsSet(KEY + "last", S.id);
+  var sb = $("savebar");
+  if (ok) { sb.dataset.s = "ok"; $("saveMsg").textContent = "Gespeichert in diesem Browser um " + new Date().toLocaleTimeString("de-DE", { hour: "2-digit", minute: "2-digit" }) + " Uhr."; }
+  else { sb.dataset.s = "warn"; $("saveMsg").textContent = "Achtung: Der Browser speichert nicht. Sichert euer Board bitte als Datei."; }
+}
+var saveT = null;
+function saveSoon() { clearTimeout(saveT); saveT = setTimeout(save, 250); }
+function parseBoard(txt) {
+  var d = null; try { d = JSON.parse(txt); } catch (e) { return null; }
+  if (!d || d.v !== 4 || !d.team || !d.sp || !d.id) return null;
+  [1, 2, 3].forEach(function (n) {
+    var b = newSprint(n), s = d.sp[n] || {}, was = s.seeded;
+    Object.keys(b).forEach(function (k) { if (s[k] === undefined) s[k] = b[k]; });
+    if (!Array.isArray(s.tasks)) s.tasks = [];
+    if (!was && !s.tasks.length) s.tasks = b.tasks; s.seeded = 1;
+    s.tasks.forEach(function (t) { if (t.col === "todo" || !t.col) t.col = "backlog"; });
+    if (!s.refl) s.refl = b.refl; if (!s.wetter) s.wetter = b.wetter; if (!Array.isArray(s.quellen) || !s.quellen.length) s.quellen = [{ t: "", j: "", ok: 0 }];
+    d.sp[n] = s;
+  });
+  d.fin = d.fin || { beste: "", antwort: "", schaetz: "", lern: "" }; d.tab = d.tab || 1; d.view = d.view || 1;
+  return d;
+}
+
+/* ---------- Start ---------- */
+var startSym = 0;
+function teamRows(host, rows) {
+  host.innerHTML = "";
+  for (var i = 0; i < 5; i++) {
+    var r = rows && rows[i] || { name: "", role: ROLES[i] };
+    var sel = el("select", { "aria-label": "Rolle " + (i + 1) });
+    ROLES_X.forEach(function (x) { sel.appendChild(el("option", { value: x, text: x, selected: x === r.role })); });
+    host.appendChild(el("div", { class: "trow" }, el("input", { value: r.name, maxlength: 30, placeholder: "Name " + (i + 1) + (i >= 2 ? " (leer lassen, wenn ihr weniger seid)" : ""), autocomplete: "off", "aria-label": "Name " + (i + 1) }), sel));
+  }
+}
+function markSym() {
+  var c = $("symChips").children;
+  for (var i = 0; i < c.length; i++) c[i].setAttribute("aria-pressed", i === startSym ? "true" : "false");
+}
+function showStart() {
+  S = null; $("board").classList.add("hidden"); $("start").classList.remove("hidden");
+  $("fq").textContent = DATA.frage;
+  var sc = $("symChips"); sc.innerHTML = "";
+  SYMS.forEach(function (s, i) { sc.appendChild(el("button", { class: "chip", "aria-label": s[3], text: s[0], onclick: function () { startSym = i; markSym(); } })); });
+  markSym();
+  teamRows($("teamForm"));
+  var rh = $("roleHelp"); rh.innerHTML = "";
+  var ul = el("ul", { class: "plain" }); DATA.rollen.forEach(function (r) { ul.appendChild(el("li", null, el("b", { text: r[0] + ": " }), r[1])); }); rh.appendChild(ul);
+  var list = $("savedList"); list.innerHTML = ""; var n = 0;
+  try {
+    for (var i = 0; i < localStorage.length; i++) {
+      var k = localStorage.key(i);
+      if (k && k.indexOf(KEY + "b") === 0) {
+        var b = parseBoard(localStorage.getItem(k)); if (!b) continue; n++;
+        (function (b) {
+          var s = SYMS.filter(function (x) { return x[0] === b.team.sym; })[0];
+          list.appendChild(el("div", { class: "row", style: "margin-bottom:8px" },
+            el("button", { class: "primary grow", text: "Weiterarbeiten: " + (b.team.sym || "") + " " + b.team.name, onclick: function () { openBoard(b); } }),
+            el("button", { class: "quiet danger", text: "Löschen", onclick: function () { ask("Dieses Board wirklich löschen?", function () { try { localStorage.removeItem(KEY + b.id); } catch (e) {} showStart(); }, "Löschen"); } })));
+        })(b);
+      }
+    }
+  } catch (e) {}
+  if (!n) list.appendChild(el("p", { class: "note", text: "Noch kein Board auf diesem Gerät." }));
+}
+$("goBoard").onclick = function () {
+  var name = $("gname").value.trim(), rows = $("teamForm").children, members = [], w = $("startWarn");
+  for (var i = 0; i < rows.length; i++) { var nm = rows[i].children[0].value.trim(); if (nm) members.push({ name: nm, role: rows[i].children[1].value }); }
+  w.classList.add("hidden");
+  if (!name) { w.textContent = "Bitte gebt zuerst einen Teamnamen ein."; w.classList.remove("hidden"); return; }
+  if (members.length < 2) { w.textContent = "Bitte tragt mindestens zwei Namen ein."; w.classList.remove("hidden"); return; }
+  var s = SYMS[startSym];
+  openBoard(newState({ name: name, sym: s[0], col: s[1], fg: s[2], members: members }));
+};
+$("loadFile").onclick = function () { $("fileIn").click(); };
+$("impBtn").onclick = function () { $("fileIn").click(); };
+$("fileIn").onchange = function () {
+  var f = this.files[0]; this.value = ""; if (!f) return;
+  var r = new FileReader();
+  r.onload = function () {
+    var b = parseBoard(String(r.result));
+    if (!b) { toast("Diese Datei ist kein Board von dieser Seite."); return; }
+    b.id = uid(); openBoard(b); toast("Board geladen.");
+  };
+  r.readAsText(f);
+};
+
+/* ---------- Teams auslosen ---------- */
+function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+var losResult = [];
+function rolesFor(n) {
+  if (n >= 5) { var r = ROLES.slice(); while (r.length < n) r.push("Forscher*in"); return r; }
+  return ["Produktchef", "Boardmanager", "Qualitätsprüfer", "Teamcoach"].slice(0, n);
+}
+function teamLink(t) {
+  return location.href.split("#")[0] + "#t=" + b64e(JSON.stringify({ g: t.name, s: t.symIdx, m: t.members.map(function (m) { return [m.name, m.role]; }) }));
+}
+function qrSvg(text) { try { if (typeof qrcode !== "function") return ""; var q = qrcode(0, "L"); q.addData(text); q.make(); return q.createSvgTag(4, 2); } catch (e) { return ""; } }
+$("losGo").onclick = function () {
+  var names = $("losNames").value.split(/\n+/).map(function (x) { return x.trim().replace(/\s+/g, " "); }).filter(Boolean), seen = {};
+  names = names.filter(function (n) { var k = n.toLowerCase(); if (seen[k]) return false; seen[k] = 1; return true; });
+  if (names.length < 2) { toast("Bitte mindestens zwei Namen eintragen, einen pro Zeile."); return; }
+  var size = +$("losSize").value || 5, k = Math.max(1, Math.round(names.length / size));
+  shuffle(names);
+  var teams = []; for (var i = 0; i < k; i++) teams.push([]);
+  names.forEach(function (n, i) { teams[i % k].push(n); });
+  losResult = teams.map(function (mem, i) {
+    var roles = shuffle(rolesFor(mem.length).slice()), sIdx = i % SYMS.length;
+    var members = mem.map(function (n, j) { return { name: n.slice(0, 30), role: roles[j] || "Forscher*in" }; });
+    members.sort(function (a, b) { return ROLES_X.indexOf(a.role) - ROLES_X.indexOf(b.role); });
+    return { name: "Team " + SYMS[sIdx][3] + (i >= SYMS.length ? " " + (Math.floor(i / SYMS.length) + 1) : ""), symIdx: sIdx, members: members };
+  });
+  var qrOk = typeof qrcode === "function";
+  $("losInfo").textContent = names.length + " Namen, " + k + " Teams. " + (qrOk ? "Der Boardmanager scannt den QR-Code seines Teams. Dann ist das Team im Board eingetragen." : "QR-Codes brauchen Internet und sind gerade nicht verfügbar. Nutzt „Link kopieren“ und schickt den Link per AirDrop.");
+  var out = $("losOut"); out.innerHTML = "";
+  losResult.forEach(function (t, i) {
+    var s = SYMS[t.symIdx], link = teamLink(t), svg = qrSvg(link);
+    var ol = el("ol"); t.members.forEach(function (m) { ol.appendChild(el("li", null, el("b", { text: m.name }), " · " + m.role)); });
+    var card = el("div", { class: "losteam" },
+      el("h3", null, el("span", { class: "gchip", style: "background:" + s[1] + ";color:" + s[2], text: s[0] }), t.name), ol);
+    if (svg) { var q = el("div", { class: "qr" }); q.innerHTML = svg; card.appendChild(q); }
+    card.appendChild(el("button", { class: "quiet", text: "Link kopieren", onclick: function () { copyText(link, function () { toast("Link kopiert."); }, function () { dialog("Link markieren und kopieren:", link); }); } }));
+    out.appendChild(card);
+  });
+};
+$("losCopy").onclick = function () {
+  if (!losResult.length) { toast("Bitte zuerst auslosen."); return; }
+  var t = losResult.map(function (t) { return t.name + ": " + t.members.map(function (m) { return m.name + " – " + m.role; }).join(", "); }).join("\n");
+  copyText(t, function () { toast("Ergebnis kopiert."); }, function () { dialog("Ergebnis markieren und kopieren:", t); });
+};
+function importFromHash() {
+  var m = /#t=([A-Za-z0-9_-]+)/.exec(location.hash || ""); if (!m) return false;
+  var d = null; try { d = JSON.parse(b64d(m[1])); } catch (e) { d = null; }
+  try { history.replaceState(null, "", location.href.split("#")[0]); } catch (e) {}
+  if (!d || typeof d.g !== "string" || !Array.isArray(d.m)) return false;
+  showStart();
+  $("gname").value = d.g.slice(0, 40); startSym = (+d.s >= 0 && +d.s < SYMS.length) ? +d.s : 0; markSym();
+  teamRows($("teamForm"), d.m.slice(0, 5).map(function (x) { return { name: String(x[0] || "").slice(0, 30), role: ROLES_X.indexOf(x[1]) >= 0 ? x[1] : ROLES[0] }; }));
+  toast("Euer Team ist eingetragen. Prüft die Namen und tippt auf „Board öffnen“.", 8000);
+  return true;
+}
+
+/* ---------- Board öffnen ---------- */
+function openBoard(b) {
+  S = b; $("start").classList.add("hidden"); $("board").classList.remove("hidden");
+  var t = S.team, g = $("gchip"); g.textContent = t.sym || "●"; g.style.background = t.col || "#0a4ba8"; g.style.color = t.fg || "#fff";
+  $("tname").textContent = t.name; $("tmem").textContent = t.members.map(function (m) { return m.name + " (" + m.role + ")"; }).join(" · ");
+  renderTabs(); renderView(); save(); window.scrollTo(0, 0);
+}
+function renderTabs() {
+  var tb = $("tabs"); tb.innerHTML = "";
+  var sel = el("select", { id: "spSel", "aria-label": "Sprint wählen", onchange: function () { S.tab = +this.value; save(); renderView(); window.scrollTo(0, 0); } });
+  [1, 2, 3].forEach(function (n) {
+    var d = DATA.sprints[n], done = S.sp[n].muss.filter(Boolean).length;
+    sel.appendChild(el("option", { value: n, text: "Sprint " + n + " · " + d.kurz + " (Std. " + d.std[0] + " bis " + d.std[2] + ") · " + done + " von 6 Muss-Fragen" }));
+  });
+  sel.appendChild(el("option", { value: 4, text: "Abschluss · Std. 11 · Messe und Rückblick" }));
+  sel.value = String(S.tab);
+  tb.appendChild(el("label", { for: "spSel", text: "Sprint" })); tb.appendChild(sel);
+}
+function qline(D) {
+  var d = sp().muss.filter(Boolean).length;
+  return el("div", { class: "qline" }, el("small", { text: "Sprintfrage · " + d + " von 6 Muss-Fragen erledigt" }), D.frage);
+}
+function box(n, title, body) { return el("div", { class: "box" }, el("h2", null, el("span", { class: "n", text: n }), title), el("div", { class: "in" }, body)); }
+function fld(label, key, opt) {
+  opt = opt || {}; var o = sp(); var tag = opt.area ? "textarea" : "input";
+  var f = el(tag, { value: o[key] || "", placeholder: opt.ph || "", maxlength: opt.area ? 1500 : 200, oninput: function () { o[key] = this.value; saveSoon(); } });
+  if (opt.area && opt.h) f.style.minHeight = opt.h + "px";
+  return el("div", { class: opt.cls || "" }, el("label", { text: label }), f);
+}
+var OPEN = {};
+function blk(key, title, body, def) {
+  var d = el("details", { class: "blk" }, el("summary", { text: title }), el("div", { class: "in" }, body));
+  if (OPEN[key] === undefined ? !!def : OPEN[key]) d.open = true;
+  d.addEventListener("toggle", function () { OPEN[key] = d.open; });
+  return d;
+}
+var REFL = ["Wusste jeder, was seine Aufgabe ist?", "Haben wir die Zeit gut genutzt?", "Wer hat dir geholfen, und wem hast du geholfen?"];
+function grow(t) { t.style.height = "auto"; t.style.height = (t.scrollHeight + 2) + "px"; }
+function growAll() { Array.prototype.forEach.call(document.querySelectorAll("#view textarea.t, #view table.tt textarea"), grow); }
+function renderView() {
+  var v = $("view"); v.innerHTML = "";
+  if (S.tab === 4) { renderFinal(v); return; }
+  var D = DATA.sprints[S.tab], o = sp();
+  v.appendChild(qline(D));
+  var chips = el("div", { class: "stdchips" }, el("b", { text: "Heute ist: " }));
+  [1, 2, 3].forEach(function (n) { chips.appendChild(el("button", { class: "chip", "aria-pressed": o.std === n ? "true" : "false", text: "Stunde " + n + " (Std. " + D.std[n - 1] + ")", onclick: function () { o.std = n; save(); renderView(); } })); });
+  v.appendChild(chips);
+  v.appendChild(blk("ablauf", "Ablauf dieser Stunde", ablaufBody(D, o), true));
+  v.appendChild(blk("auftrag", "Sprintziel, Produkt und Muss-Fragen", auftragBody(D, o), true));
+  v.appendChild(blk("produkt", "Euer Produkt und eure Forschung", produktBody(D, o), false));
+  v.appendChild(blk("rollen", "Team und Rollen", rollenBody(), false));
+  v.appendChild(reflRow(o));
+  v.appendChild(box("▦", "Unser Board", planView()));
+  v.appendChild(blk("review", "Check, Review und Retro", reviewView(), false));
+  growAll();
+}
+function ablaufBody(D, o) {
+  var ph = el("table", { class: "mt" }), body = el("tbody");
+  ph.appendChild(el("thead", null, el("tr", null, el("th", { text: "Min." }), el("th", { text: "Was machen wir?" }), el("th", { text: "Uhr" }))));
+  DATA.ablauf[o.std - 1].forEach(function (p) {
+    body.appendChild(el("tr", null, el("td", { class: "n", text: p[0] }), el("td", { text: p[1] }), el("td", { class: "c", style: "width:104px" }, el("button", { text: "▶ Uhr", onclick: function () { tSet(p[0]); tStart(); window.scrollTo({ top: 0, behavior: "smooth" }); } }))));
+  });
+  ph.appendChild(body);
+  return el("div", null, ph, o.std > 1 ? dailyFld(o) : null);
+}
+function auftragBody(D, o) {
+  var mus = el("table", { class: "mt" }), tb = el("tbody");
+  mus.appendChild(el("thead", null, el("tr", null, el("th", { text: "Fertig" }), el("th", { text: "Nr." }), el("th", { text: "Das muss euer Produkt beantworten" }), el("th", { text: "Material" }))));
+  D.muss.forEach(function (t, i) {
+    tb.appendChild(el("tr", null,
+      el("td", { class: "c" }, el("input", { type: "checkbox", checked: o.muss[i], "aria-label": "Muss-Frage " + (i + 1) + " beantwortet", onchange: function () { o.muss[i] = this.checked ? 1 : 0; save(); renderTabs(); upd(); } })),
+      el("td", { class: "n", text: i + 1 }), el("td", { text: t }), el("td", { class: "m", text: D.refs[i] })));
+  });
+  mus.appendChild(tb);
+  var bar = el("i"), pr = el("div", { class: "bar", style: "margin:8px 0" }, bar), prT = el("p", { class: "note" });
+  function upd() { var d = sp().muss.filter(Boolean).length; bar.style.width = (d / 6 * 100) + "%"; prT.textContent = d + " von 6 Muss-Fragen sind in eurem Produkt beantwortet und geprüft."; }
+  upd();
+  var lu = el("ul", { class: "plain" }); D.levelup.forEach(function (t) { lu.appendChild(el("li", { text: t })); });
+  return el("div", null,
+    el("p", null, el("b", { text: "Sprintziel: " }), D.auftrag),
+    el("p", { class: "note", style: "margin-top:8px" }, "Material: Infopool „" + D.pool.replace(/_/g, " ") + "“ (Arbeitsblatt in GoodNotes) und Schulbuch. Eure Auftragsseite hat Planung, Merkblatt und Review auf Papier."),
+    mus, pr, prT,
+    el("details", { class: "blk" }, el("summary", { text: "Schon fertig? Level-up" }), el("div", { class: "in" }, lu)));
+}
+function produktBody(D, o) {
+  var chips = el("div", { class: "chips" });
+  DATA.formate.concat([{ key: "eigene", name: "Eigene Idee" }]).forEach(function (f) {
+    chips.appendChild(el("button", { class: "chip", "aria-pressed": o.fmt === f.key ? "true" : "false", text: f.name, onclick: function () { o.fmt = o.fmt === f.key ? "" : f.key; save(); renderView(); } }));
+  });
+  var fm = DATA.formate.filter(function (f) { return f.key === o.fmt; })[0], fmInfo = el("div");
+  if (fm) {
+    var l1 = el("ul", { class: "plain" }); fm.mindest.forEach(function (t) { l1.appendChild(el("li", { text: t })); });
+    var l2 = el("ul", { class: "plain" }); fm.tipps.forEach(function (t) { l2.appendChild(el("li", { text: t })); });
+    fmInfo.appendChild(el("details", { class: "blk", open: true }, el("summary", { text: "Das braucht ein gutes Format: " + fm.name }), el("div", { class: "in" }, el("b", { text: "Mindestens" }), l1, el("b", { text: "So wird es gut" }), l2, el("p", { style: "margin-top:8px" }, el("b", { text: "Typische Falle: " }), fm.falle), el("p", { class: "note", style: "margin-top:6px", text: "Werkzeuge (fragt, was freigeschaltet ist): " + fm.tools }))));
+  } else if (o.fmt === "eigene") {
+    fmInfo.appendChild(el("p", { class: "warn", text: DATA.eigene + ". Schreibt unten, was ihr plant, und sprecht die Mindestanforderungen mit der Lehrkraft ab." }));
+  }
+  var wege = el("div", { class: "chips", style: "margin:6px 0 10px" });
+  DATA.wege.forEach(function (w) {
+    wege.appendChild(el("button", { class: "chip", "aria-pressed": o.fWege.indexOf(w) >= 0 ? "true" : "false", text: w, onclick: function () { var i = o.fWege.indexOf(w); if (i >= 0) o.fWege.splice(i, 1); else o.fWege.push(w); save(); renderView(); } }));
+  });
+  var ideas = el("details", { class: "blk" }, el("summary", { text: "Ideen für eure eigene Forschung" }));
+  var ib = el("div", { class: "in" }); ideas.appendChild(ib);
+  D.forschung.forEach(function (t) { ib.appendChild(el("button", { class: "idea quiet", text: t, onclick: function () { o.fFrage = t; save(); renderView(); toast("Idee als Forschungsfrage übernommen. Ihr dürft sie ändern."); } })); });
+  var qb = el("div"); renderQuellen(qb);
+  return el("div", null, el("label", { text: "Welche Form wählt ihr?" }), chips, fmInfo,
+    el("div", { class: "two", style: "margin-top:12px" }, fld("Für wen macht ihr es? (Zielgruppe)", "ziel", { ph: "z. B. Klasse 8, Azubis, Eltern" }), fld("Was untersucht ihr besonders genau? (Schwerpunkt)", "schwer", { ph: "z. B. Lohnabrechnung" })),
+    fld("Unsere eigene Forschungsfrage (der Infopool beantwortet sie nicht)", "fFrage", { area: true, h: 60, ph: "Was wollen wir selbst herausfinden?", cls: "" }),
+    el("label", { text: "So finden wir es heraus:", style: "margin-top:8px" }), wege, ideas,
+    fld("Das haben wir herausgefunden (Ergebnisse, Zahlen, Zitate)", "fNotiz", { area: true, h: 110 }),
+    el("h3", { style: "margin:14px 0 6px;font-size:16px", text: "Unsere Quellen (Zahlen immer mit Jahr; prüft mindestens eine Quelle selbst)" }), qb);
+}
+function rollenBody() {
+  var t = el("table", { class: "mt" }), tb = el("tbody");
+  t.appendChild(el("thead", null, el("tr", null, el("th", { text: "Name" }), el("th", { text: "Rolle (ihr dürft tauschen)" }))));
+  S.team.members.forEach(function (m, i) {
+    var sel = el("select", { "aria-label": "Rolle von " + m.name, onchange: function () { m.role = this.value; save(); $("tmem").textContent = S.team.members.map(function (x) { return x.name + " (" + x.role + ")"; }).join(" · "); } });
+    ROLES_X.forEach(function (x) { sel.appendChild(el("option", { value: x, text: x, selected: x === m.role })); });
+    tb.appendChild(el("tr", null, el("td", null, el("b", { text: m.name })), el("td", null, sel)));
+  });
+  t.appendChild(tb);
+  var ul = el("ul", { class: "plain" }); DATA.rollen.forEach(function (r) { ul.appendChild(el("li", null, el("b", { text: r[0] + ": " }), r[1])); });
+  return el("div", null, t, ul);
+}
+function reflRow(o) {
+  var f = el("textarea", { value: o.refl[o.std] || "", placeholder: "Unsere Antwort in einem Satz", maxlength: 400, oninput: function () { o.refl[o.std] = this.value; saveSoon(); } });
+  f.style.minHeight = "64px";
+  var w = el("div", { class: "wet" });
+  [["gut", "☀"], ["geht so", "⛅"], ["schlecht", "☂"]].forEach(function (x) {
+    w.appendChild(el("button", { type: "button", "aria-pressed": o.wetter[o.std] === x[0] ? "true" : "false", onclick: function () { o.wetter[o.std] = o.wetter[o.std] === x[0] ? "" : x[0]; save(); renderView(); } }, el("span", { text: x[1] }), x[0]));
+  });
+  return el("div", { class: "two", style: "margin-bottom:14px" },
+    el("div", { class: "box", style: "margin:0" }, el("h2", { text: "Reflexionsfrage heute" }), el("div", { class: "in" }, el("p", { style: "font-weight:700;margin-bottom:6px", text: REFL[o.std - 1] }), f)),
+    el("div", { class: "box", style: "margin:0" }, el("h2", { text: "Teamwetter am Stundenende" }), el("div", { class: "in" }, w)));
+}
+function renderQuellen(host) {
+  var o = sp(); host.innerHTML = "";
+  o.quellen.forEach(function (q, i) {
+    host.appendChild(el("div", { class: "qrow" },
+      el("input", { value: q.t, placeholder: "Quelle (Seite oder Link)", "aria-label": "Quelle " + (i + 1), oninput: function () { q.t = this.value; saveSoon(); } }),
+      el("input", { value: q.j, placeholder: "Jahr", inputmode: "numeric", maxlength: 4, "aria-label": "Jahr der Zahl", oninput: function () { q.j = this.value; saveSoon(); } }),
+      el("label", null, el("input", { type: "checkbox", checked: q.ok, onchange: function () { q.ok = this.checked ? 1 : 0; saveSoon(); } }), "geprüft")));
+  });
+  host.appendChild(el("button", { class: "quiet", text: "+ Quelle", onclick: function () { o.quellen.push({ t: "", j: "", ok: 0 }); save(); renderQuellen(host); } }));
+}
+
+/* ---------- Plan / Board ---------- */
+var tm = { end: 0, left: 0, run: false, iv: null };
+function fmt(s) { s = Math.max(0, Math.round(s)); var m = Math.floor(s / 60), r = s % 60; return (m < 10 ? "0" : "") + m + ":" + (r < 10 ? "0" : "") + r; }
+function tShow() { $("tdisp").textContent = fmt(tm.run ? (tm.end - Date.now()) / 1000 : tm.left); }
+function tTick() {
+  var left = (tm.end - Date.now()) / 1000;
+  if (left <= 0) { tm.run = false; tm.left = 0; clearInterval(tm.iv); $("timer").classList.add("alarm"); $("tToggle").textContent = "Start"; try { navigator.vibrate && navigator.vibrate([300, 150, 300]); } catch (e) {} toast("Zeit ist um.", 6000); }
+  tShow();
+}
+function tSet(min) { tm.run = false; clearInterval(tm.iv); tm.left = Math.round(min * 60); $("timer").classList.remove("alarm"); $("tToggle").textContent = "Start"; tShow(); }
+function tStart() { if (tm.run) return; if (tm.left <= 0) tm.left = 60; tm.end = Date.now() + tm.left * 1000; tm.run = true; $("timer").classList.remove("alarm"); $("tToggle").textContent = "Pause"; clearInterval(tm.iv); tm.iv = setInterval(tTick, 500); tShow(); }
+function tPause() { if (!tm.run) return; tm.left = Math.max(0, (tm.end - Date.now()) / 1000); tm.run = false; clearInterval(tm.iv); $("tToggle").textContent = "Start"; tShow(); }
+$("tToggle").onclick = function () { tm.run ? tPause() : tStart(); };
+$("tPlus").onclick = function () { if (tm.run) tm.end += 60000; else tm.left += 60; tShow(); };
+$("tMinus").onclick = function () { if (tm.run) tm.end = Math.max(Date.now(), tm.end - 60000); else tm.left = Math.max(0, tm.left - 60); tShow(); };
+$("tReset").onclick = function () { tSet(0); };
+
+function who(name) { return name || "–"; }
+function sums() {
+  var o = sp(), per = {}, tot = 0, un = 0;
+  S.team.members.forEach(function (m) { per[m.name] = 0; });
+  o.tasks.forEach(function (t) { var e = +t.est || 0; tot += e; if (t.who && per[t.who] !== undefined) per[t.who] += e; else un += e; });
+  return { per: per, tot: tot, un: un };
+}
+var PCOL = ["#0a4ba8", "#c2410c", "#2f8f4e", "#7b4fbf", "#d98a00", "#0a6e8a"];
+function pinit(i) {
+  var m = S.team.members, nm = m[i].name.trim(), len = 1;
+  while (len < 3) {
+    var me = nm.slice(0, len).toUpperCase();
+    var clash = m.some(function (x, j) { return j !== i && x.name.trim().slice(0, len).toUpperCase() === me; });
+    if (!clash) break; len++;
+  }
+  return nm.slice(0, len).toUpperCase();
+}
+function pchip(i, on) {
+  var b = el("button", { class: "pchip", type: "button", "aria-pressed": on ? "true" : "false", title: S.team.members[i].name, "aria-label": S.team.members[i].name, text: pinit(i) });
+  b.style.setProperty("--pc", PCOL[i % PCOL.length]);
+  return b;
+}
+function pidx(name) { var m = S.team.members; for (var i = 0; i < m.length; i++) if (m[i].name === name) return i; return -1; }
+
+/* ---------- Ziehen mit Finger oder Maus (Karten und Personen) ---------- */
+var drag = null;
+function startDrag(ev, info) {
+  if (ev.button > 0) return;
+  ev.preventDefault();
+  drag = { info: info, x0: ev.clientX, y0: ev.clientY, lx: ev.clientX, ly: ev.clientY, pid: ev.pointerId, active: false, ghost: null, iv: null, ox: 0, oy: 0 };
+  document.addEventListener("pointermove", dMove); document.addEventListener("pointerup", dUp); document.addEventListener("pointercancel", dCancel);
+}
+function dMove(ev) {
+  if (!drag || ev.pointerId !== drag.pid) return;
+  drag.lx = ev.clientX; drag.ly = ev.clientY;
+  if (!drag.active) {
+    if (Math.abs(ev.clientX - drag.x0) + Math.abs(ev.clientY - drag.y0) < 8) return;
+    drag.active = true; document.body.classList.add("dragging");
+    var n = drag.info.node, r = n.getBoundingClientRect(), g = n.cloneNode(true);
+    g.classList.add("ghost"); g.style.width = r.width + "px"; drag.ox = drag.x0 - r.left; drag.oy = drag.y0 - r.top;
+    document.body.appendChild(g); drag.ghost = g;
+    drag.iv = setInterval(function () { if (drag.ly < 90) window.scrollBy(0, -16); else if (drag.ly > window.innerHeight - 90) window.scrollBy(0, 16); var cc = $("cols"); if (cc) { var cr = cc.getBoundingClientRect(); if (drag.ly > cr.top - 40 && drag.ly < cr.bottom + 40) { if (drag.lx < cr.left + 50) cc.scrollLeft -= 14; else if (drag.lx > cr.right - 50) cc.scrollLeft += 14; } } markOver(); }, 40);
+  }
+  drag.ghost.style.left = (drag.lx - drag.ox) + "px"; drag.ghost.style.top = (drag.ly - drag.oy) + "px";
+  markOver();
+}
+function clearOver() { Array.prototype.forEach.call(document.querySelectorAll(".over"), function (n) { n.classList.remove("over"); }); }
+function target() {
+  var e = document.elementFromPoint(drag.lx, drag.ly); if (!e) return null;
+  if (drag.info.type === "person") { var c = e.closest(".card"); return c ? { kind: "card", node: c } : null; }
+  var col = e.closest(".col"); return col ? { kind: "col", node: col } : null;
+}
+function markOver() { if (!drag || !drag.active) return; clearOver(); var t = target(); if (t) t.node.classList.add("over"); }
+function dEnd() {
+  document.removeEventListener("pointermove", dMove); document.removeEventListener("pointerup", dUp); document.removeEventListener("pointercancel", dCancel);
+  if (drag) { clearInterval(drag.iv); if (drag.ghost && drag.ghost.parentNode) drag.ghost.parentNode.removeChild(drag.ghost); }
+  clearOver(); document.body.classList.remove("dragging");
+}
+function dCancel() { dEnd(); drag = null; }
+function dUp(ev) {
+  if (!drag || ev.pointerId !== drag.pid) return;
+  var d = drag, t = d.active ? target() : null; dEnd(); drag = null;
+  if (!d.active || !t) return;
+  var o = sp();
+  if (d.info.type === "person") {
+    var task = o.tasks.filter(function (x) { return x.id === t.node.dataset.id; })[0];
+    if (task) { task.who = d.info.name; save(); renderView(); }
+    return;
+  }
+  var tk = o.tasks.filter(function (x) { return x.id === d.info.id; })[0]; if (!tk) return;
+  var colKey = t.node.dataset.col, before = null;
+  Array.prototype.forEach.call(t.node.querySelectorAll(".card"), function (c) {
+    if (before || c.dataset.id === tk.id) return;
+    var r = c.getBoundingClientRect(); if (d.ly < r.top + r.height / 2) before = c.dataset.id;
+  });
+  o.tasks.splice(o.tasks.indexOf(tk), 1); tk.col = colKey;
+  var idx = -1;
+  if (before) idx = o.tasks.map(function (x) { return x.id; }).indexOf(before);
+  if (idx < 0) { var last = -1; o.tasks.forEach(function (x, i) { if (x.col === colKey) last = i; }); idx = last < 0 ? o.tasks.length : last + 1; }
+  o.tasks.splice(idx, 0, tk);
+  if (colKey === "done" && !tk.act) toast("Tragt bei „Ist“ ein, wie lange ihr wirklich gebraucht habt.");
+  save(); renderView();
+}
+
+/* ---------- Board ---------- */
+function teamBar() {
+  var host = el("div", { class: "teambar" }), s = sums(), cap = DATA.arbeitszeit, lim = cap - 10, row = el("div", { class: "tps" });
+  S.team.members.forEach(function (m, i) {
+    var v = s.per[m.name] || 0, chip = pchip(i, true);
+    chip.classList.add("pdrag");
+    chip.addEventListener("pointerdown", function (ev) { startDrag(ev, { type: "person", name: m.name, node: chip }); });
+    row.appendChild(el("div", { class: "tp" + (v > cap ? " over2" : v > lim ? " warn3" : "") }, chip,
+      el("div", { class: "tpi" }, el("b", { text: m.name }), el("div", { class: "bar" }, el("i", { style: "width:" + Math.min(100, v / cap * 100) + "%" })), el("small", { text: v + "/" + cap + " Min." }))));
+  });
+  host.appendChild(row);
+  var team = S.team.members.length * cap;
+  host.appendChild(el("p", { class: "note", text: "Gesamt geschätzt: " + s.tot + " von " + team + " Min." + (s.un ? " · noch ohne Person: " + s.un + " Min" : "") + (s.tot > team ? ". Das ist zu viel: Streicht oder vereinfacht Aufgaben." : ". Plant pro Person höchstens " + lim + " Min., der Rest ist Puffer. Alles, was euer Produkt braucht (Forschung, Quellen, Merkblatt, Test), muss im Board stehen.") }));
+  return host;
+}
+var COLS = [["backlog", "Product Backlog", "Alle Aufgaben für euer Produkt"], ["sprint", "Sprint Backlog", "Das schaffen wir jetzt"], ["doing", "In Arbeit", "Höchstens ein Auftrag pro Person"], ["check", "Check", "Der Qualitätsprüfer prüft"], ["done", "Fertig", "Alle Fertig-Regeln erfüllt"]];
+function planView() {
+  var D = DATA.sprints[S.tab], o = sp(), root = el("div");
+  root.appendChild(el("p", { class: "howto" }, el("b", { text: "So geht das Board: " }), "Die Aufgaben für diesen Sprint liegen schon im Product Backlog. Im Planning tragt ihr nur noch Namen ein: In der Karte den Namen im Dropdown wählen (oder den Kreis oben auf die Karte ziehen) und die Minuten anpassen. Dann zieht ihr die Karten ins Sprint Backlog (Streifen „⠿ ziehen“, oder ◀ ▶). Eigene Aufgaben ergänzt ihr unten im Feld."));
+  /* Aufgabe anlegen */
+  var tt = el("input", { placeholder: "Neue Aufgabe, z. B. Umfrage auswerten", maxlength: 80, "aria-label": "Aufgabe" });
+  var ws = el("select", { "aria-label": "Wer macht es" }); ws.appendChild(el("option", { value: "", text: "Wer?" }));
+  S.team.members.forEach(function (m) { ws.appendChild(el("option", { value: m.name, text: m.name })); });
+  var es = el("input", { type: "number", min: 5, max: 90, step: 5, placeholder: "Min.", "aria-label": "Geschätzte Minuten", inputmode: "numeric" });
+  function addTask(t, w, est, note, g) { o.tasks.push({ id: uid(), t: t, who: w || "", est: est || 0, act: 0, col: "backlog", note: note || "", g: g || "own" }); }
+  root.appendChild(el("div", { class: "add" }, el("div", { class: "t" }, el("label", { text: "Neue Aufgabe fürs Product Backlog" }), tt), el("div", null, el("label", { text: "Wer macht es?" }), ws), el("div", null, el("label", { text: "Schätzung (Min.)" }), es),
+    el("button", { class: "primary", text: "+ Aufgabe", onclick: function () { if (!tt.value.trim()) { toast("Bitte schreibt die Aufgabe auf."); return; } addTask(tt.value.trim(), ws.value, +es.value || 0); save(); renderView(); } })));
+  var sug = el("div", { class: "chips", style: "margin-bottom:8px" });
+  sug.appendChild(el("button", { class: "chip quiet", text: "Fehlende Standardaufgaben ergänzen", onclick: function () {
+    var n = 0; D.aufgaben.forEach(function (g) { if (!o.tasks.some(function (t) { return t.t === g[0]; })) { addTask(g[0], "", g[1], g[2], g[3]); n++; } });
+    save(); renderView(); toast(n ? n + " Aufgaben wieder ins Backlog gelegt." : "Es fehlt nichts: Alle Standardaufgaben sind schon da.");
+  } }));
+  var fm = DATA.formate.filter(function (f) { return f.key === o.fmt; })[0];
+  if (fm) sug.appendChild(el("button", { class: "chip quiet", text: "Aufgaben für „" + fm.name.split(" (")[0] + "“ vorschlagen", onclick: function () {
+    fm.schritte.forEach(function (g) { if (!o.tasks.some(function (t) { return t.t === g[0]; })) addTask(g[0], "", g[1], "Produkt · " + fm.name.split(" (")[0], "prod"); });
+    save(); renderView(); toast("Die Richtwerte sind nur Startpunkte. Schätzt selbst.");
+  } }));
+  else sug.appendChild(el("span", { class: "note", text: "Wählt oben unter „Euer Produkt und eure Forschung“ ein Format, dann gibt es auch dafür Aufgaben." }));
+  root.appendChild(sug);
+  root.appendChild(teamBar());
+  var tv = el("div", { class: "chips", style: "margin-bottom:8px" }, el("b", { text: "Ansicht: ", style: "align-self:center" }));
+  [[0, "Board mit Karten"], [1, "Aufgaben als Tabelle"]].forEach(function (x) {
+    tv.appendChild(el("button", { class: "chip", "aria-pressed": (S.tview || 0) === x[0] ? "true" : "false", text: x[1], onclick: function () { S.tview = x[0]; save(); renderView(); } }));
+  });
+  root.appendChild(tv);
+  if (S.tview) { root.appendChild(taskTable(o)); return root; }
+  var cols = el("div", { class: "cols", id: "cols" }), cnt = el("div", { class: "cnt" });
+  COLS.forEach(function (c) {
+    var list = o.tasks.filter(function (t) { return t.col === c[0]; }), mins = 0;
+    list.forEach(function (t) { mins += c[0] === "done" && t.act ? +t.act : (+t.est || 0); });
+    var cs = el("div", { class: "cs" });
+    list.forEach(function (t) { cs.appendChild(taskCard(t)); });
+    if (!list.length) cs.appendChild(el("p", { class: "note empty", text: c[0] === "backlog" ? "Noch keine Aufgaben. Legt oben welche an." : "Hierher ziehen" }));
+    var col = el("div", { class: "col", "data-col": c[0] }, el("h3", null, el("span", null, c[1], el("small", { text: c[2] })), el("span", { class: "r", text: list.length + (mins ? " · " + mins + " Min." : "") })), cs);
+    cols.appendChild(col);
+    cnt.appendChild(el("button", { class: "quiet", text: c[1].replace("Product ", "").replace("Sprint Backlog", "Sprint") + " " + list.length, onclick: function () { cols.scrollTo({ left: col.offsetLeft - cols.offsetLeft, behavior: "smooth" }); } }));
+  });
+  root.appendChild(cnt);
+  root.appendChild(el("p", { class: "legend" }, el("b", { text: "Farbe links an der Karte: " }), [["mat", "Material"], ["muss", "Muss-Frage"], ["forsch", "Eigene Forschung"], ["prod", "Produkt"], ["abg", "Abgabe"], ["own", "Eure Aufgabe"]].map(function (x) { return el("span", { class: "lg", "data-g": x[0], text: x[1] }); })));
+  root.appendChild(cols);
+  return root;
+}
+function taskTable(o) {
+  var t = el("table", { class: "mt tt" }), tb = el("tbody");
+  t.appendChild(el("thead", null, el("tr", null, ["Aufgabe", "Wer", "Soll (Min.)", "Ist (Min.)", "Spalte", ""].map(function (h) { return el("th", { text: h }); }))));
+  var list = o.tasks.slice().sort(function (a, b) { return COLS.map(function (c) { return c[0]; }).indexOf(a.col) - COLS.map(function (c) { return c[0]; }).indexOf(b.col); });
+  list.forEach(function (k) {
+    var ws = el("select", { "aria-label": "Wer macht es", onchange: function () { k.who = this.value; save(); renderView(); } });
+    ws.appendChild(el("option", { value: "", text: "–" }));
+    S.team.members.forEach(function (m) { ws.appendChild(el("option", { value: m.name, text: m.name, selected: k.who === m.name })); });
+    var cs = el("select", { "aria-label": "Spalte", onchange: function () { k.col = this.value; if (k.col === "done" && !k.act) toast("Tragt bei „Ist“ ein, wie lange ihr wirklich gebraucht habt."); save(); renderView(); } });
+    COLS.forEach(function (c) { cs.appendChild(el("option", { value: c[0], text: c[1].replace("Product ", "").replace("Sprint Backlog", "Sprint Backlog"), selected: k.col === c[0] })); });
+    tb.appendChild(el("tr", { class: k.col === "done" ? "dn" : "" },
+      el("td", null, el("textarea", { rows: 2, value: k.t, maxlength: 80, "aria-label": "Aufgabe", style: "min-height:56px;resize:none;overflow:hidden", oninput: function () { k.t = this.value; grow(this); saveSoon(); } }), k.note ? el("div", { class: "tnote", style: "font-size:12px;color:var(--mute);margin-top:2px", text: k.note }) : null),
+      el("td", null, ws),
+      el("td", { class: "c", style: "width:84px" }, el("input", { type: "number", min: 0, max: 600, step: 5, value: k.est || "", inputmode: "numeric", "aria-label": "Soll", oninput: function () { k.est = +this.value || 0; saveSoon(); }, onchange: function () { renderView(); } })),
+      el("td", { class: "c", style: "width:84px" }, el("input", { type: "number", min: 0, max: 600, step: 5, value: k.act || "", inputmode: "numeric", "aria-label": "Ist", oninput: function () { k.act = +this.value || 0; saveSoon(); } })),
+      el("td", null, cs),
+      el("td", { class: "c", style: "width:50px" }, el("button", { class: "quiet", "aria-label": "Aufgabe löschen", text: "✕", style: "min-height:38px;padding:0 8px;color:var(--danger)", onclick: function () { ask("Aufgabe löschen?", function () { o.tasks = o.tasks.filter(function (x) { return x !== k; }); save(); renderView(); }, "Löschen"); } }))));
+  });
+  if (!list.length) tb.appendChild(el("tr", null, el("td", { colspan: 6, text: "Noch keine Aufgaben. Legt oben welche an oder nehmt die Grundaufgaben." })));
+  t.appendChild(tb);
+  return t;
+}
+function dailyFld(o) {
+  var f = el("textarea", { value: o.daily[o.std] || "", placeholder: "Stichpunkte reichen", maxlength: 800, oninput: function () { o.daily[o.std] = this.value; saveSoon(); } });
+  f.style.minHeight = "64px";
+  return el("div", { style: "margin-top:10px" }, el("label", { text: "Daily dieser Stunde: Was haben wir geschafft? Was ist heute dran? Wo hakt es?" }), f);
+}
+function taskCard(t) {
+  var o = sp(), c = el("div", { class: "card" + (t.col === "done" ? " done" : ""), "data-id": t.id, "data-g": t.g || "own" });
+  var bar = el("div", { class: "grab", title: "Ziehen zum Verschieben" }, el("span", { text: "⠿ ziehen" }));
+  bar.addEventListener("pointerdown", function (ev) { startDrag(ev, { type: "task", id: t.id, node: c }); });
+  var del = el("button", { class: "x", "aria-label": "Aufgabe löschen", text: "✕", onclick: function () { ask("Aufgabe löschen?", function () { o.tasks = o.tasks.filter(function (x) { return x !== t; }); save(); renderView(); }, "Löschen"); } });
+  bar.appendChild(del);
+  del.addEventListener("pointerdown", function (ev) { ev.stopPropagation(); });
+  var ti = el("textarea", { class: "t", rows: 3, value: t.t, maxlength: 80, "aria-label": "Aufgabe", oninput: function () { t.t = this.value; grow(this); saveSoon(); } });
+  var who = el("div", { class: "who" });
+  var wi = pidx(t.who);
+  var badge = wi >= 0 ? pchip(wi, true) : el("span", { class: "pchip pnone", text: "?" });
+  badge.classList.add("pbadge"); badge.setAttribute("tabindex", "-1"); badge.setAttribute("aria-hidden", "true");
+  var wsel = el("select", { "aria-label": "Wer macht diese Aufgabe?", onchange: function () { t.who = this.value; save(); renderView(); } });
+  wsel.appendChild(el("option", { value: "", text: "Wer macht es?" }));
+  S.team.members.forEach(function (m) { wsel.appendChild(el("option", { value: m.name, text: m.name, selected: t.who === m.name })); });
+  who.appendChild(badge); who.appendChild(wsel);
+  var es = el("input", { type: "number", min: 0, max: 600, step: 5, value: t.est || "", inputmode: "numeric", "aria-label": "Geschätzte Minuten", oninput: function () { t.est = +this.value || 0; saveSoon(); } });
+  es.onchange = function () { renderView(); };
+  var as = el("input", { type: "number", min: 0, max: 600, step: 5, value: t.act || "", inputmode: "numeric", "aria-label": "Tatsächliche Minuten", oninput: function () { t.act = +this.value || 0; saveSoon(); } });
+  var order = ["backlog", "sprint", "doing", "check", "done"], i = order.indexOf(t.col);
+  var mv = el("div", { class: "mv" },
+    el("button", { "aria-label": "Nach links", text: "◀", disabled: i === 0, onclick: function () { t.col = order[i - 1]; save(); renderView(); } }),
+    el("button", { "aria-label": "Nach rechts", text: "▶", disabled: i === 4, onclick: function () { t.col = order[i + 1]; if (t.col === "done" && !t.act) toast("Tragt bei „Ist“ ein, wie lange ihr wirklich gebraucht habt."); save(); renderView(); } }));
+  c.appendChild(bar); c.appendChild(ti); if (t.note) c.appendChild(el("div", { class: "tnote", text: t.note })); c.appendChild(who);
+  c.appendChild(el("div", { class: "meta" }, el("div", null, el("label", { text: "Soll (Min.)" }), es), el("div", null, el("label", { text: "Ist (Min.)" }), as), mv));
+  return c;
+}
+
+/* ---------- Review und Retro ---------- */
+function retroStats(o) {
+  var est = 0, act = 0, worst = null;
+  o.tasks.forEach(function (t) { if (t.col === "done" && t.act) { est += (+t.est || 0); act += +t.act; var d = Math.abs((+t.act) - (+t.est || 0)); if (!worst || d > worst.d) worst = { t: t.t, e: +t.est || 0, a: +t.act, d: d }; } });
+  return { est: est, act: act, worst: worst, n: o.tasks.filter(function (t) { return t.col === "done" && t.act; }).length };
+}
+function reviewView() {
+  var o = sp(), root = el("div");
+  var ul = el("div");
+  DATA.krit.forEach(function (k, i) {
+    ul.appendChild(el("div", { class: "muss", style: "grid-template-columns:auto 1fr" }, el("input", { type: "checkbox", checked: o.krit[i], "aria-label": k, onchange: function () { o.krit[i] = this.checked ? 1 : 0; saveSoon(); } }), el("div", { text: k })));
+  });
+  root.appendChild(el("h3", { style: "font-size:16px;margin-bottom:4px", text: "Check: Der Qualitätsprüfer geht die Liste durch" }));
+  root.appendChild(ul);
+  root.appendChild(el("p", { class: "note", text: "Die Abnahme durch die Lehrkraft bekommt ihr auf eurer Auftragsseite (Papier)." }));
+  root.appendChild(el("h3", { style: "font-size:16px;margin:14px 0 4px", text: "Rückmeldung der anderen Teams" }));
+  root.appendChild(el("div", { class: "two" }, fld("Zwei Sterne (das gelingt gut)", "sterne", { area: true, h: 70 }), fld("Ein Wunsch (das würde es besser machen)", "wunsch", { area: true, h: 70 })));
+  var st = retroStats(o), txt;
+  if (st.n) {
+    var pc = st.est ? Math.round((st.act - st.est) / st.est * 100) : 0;
+    txt = "Für " + st.n + " erledigte Aufgaben habt ihr " + st.est + " Min. geschätzt und " + st.act + " Min. gebraucht (" + (pc > 0 ? "+" : "") + pc + " %)." + (st.worst ? " Größte Abweichung: „" + st.worst.t + "“ (geschätzt " + st.worst.e + ", gebraucht " + st.worst.a + ")." : "");
+  } else txt = "Sobald ihr Aufgaben auf „Fertig“ setzt und bei „Ist“ die echte Zeit eintragt, rechnet das Board hier Schätzung und Wirklichkeit gegeneinander.";
+  root.appendChild(el("h3", { style: "font-size:16px;margin:14px 0 4px", text: "Retro: Schätzung und Wirklichkeit" }));
+  root.appendChild(el("div", { class: "stat" }, el("div", null, el("b", { text: st.est + " Min." }), "geschätzt"), el("div", null, el("b", { text: st.act + " Min." }), "tatsächlich")));
+  root.appendChild(el("p", { text: txt }));
+  root.appendChild(el("div", { class: "two", style: "margin-top:10px" }, fld("Was lief gut? Das behalten wir.", "gut", { area: true, h: 70 }), fld("Was ändern wir im nächsten Sprint? (eine konkrete Verabredung)", "aend", { area: true, h: 70 })));
+  root.appendChild(fld("Was habe ich selbst herausgefunden, das nicht im Infopool stand?", "selbst", { area: true, h: 70 }));
+  return root;
+}
+function renderFinal(v) {
+  var f = S.fin;
+  function ff(label, key, h) { return el("div", null, el("label", { text: label }), el("textarea", { value: f[key] || "", maxlength: 1500, style: "min-height:" + h + "px", oninput: function () { f[key] = this.value; saveSoon(); } })); }
+  v.appendChild(box("★", "Abschluss-Messe (Std. 11)", el("div", null,
+    el("div", { class: "frage" }, el("small", { text: "Forschungsfrage der ganzen Reihe" }), DATA.frage),
+    el("p", { text: "Heute zeigt jedes Team sein bestes Produkt aus den drei Sprints (3 Minuten) und beantwortet Fragen. Danach beantwortet jede Person die Forschungsfrage für sich, die Schätzrunde von Stunde 1 wird aufgelöst, und ihr lernt für den Kurztest." }),
+    el("div", { style: "margin-top:10px" }, ff("Unser bestes Produkt: aus welchem Sprint, in welcher Form, warum?", "beste", 80)),
+    el("div", { style: "margin-top:10px" }, ff("Meine Antwort auf die Forschungsfrage (fünf Sätze, drei Zahlen mit Jahr)", "antwort", 130)),
+    el("div", { style: "margin-top:10px" }, ff("Schätzrunde: Was hatten wir geschätzt, was stimmt wirklich?", "schaetz", 90)),
+    el("div", { style: "margin-top:10px" }, ff("Das nehme ich für den Kurztest mit (Merkblätter, Fachbegriffe)", "lern", 90)))));
+  var tb = el("table", { style: "width:100%;border-collapse:collapse" });
+  tb.appendChild(el("tr", null, ["Sprint", "Muss-Fragen", "Geschätzt", "Tatsächlich"].map(function (h) { return el("th", { style: "border:2px solid var(--line);padding:6px;background:var(--head);text-align:left", text: h }); })));
+  [1, 2, 3].forEach(function (n) {
+    var o = S.sp[n], st = retroStats(o);
+    tb.appendChild(el("tr", null, [DATA.sprints[n].kurz, o.muss.filter(Boolean).length + " von 6", st.est + " Min.", st.act + " Min."].map(function (h) { return el("td", { style: "border:2px solid var(--line);padding:6px", text: h }); })));
+  });
+  v.appendChild(box("Σ", "Unsere drei Sprints im Überblick", el("div", null, tb, el("p", { class: "note", style: "margin-top:8px", text: "Habt ihr euch von Sprint zu Sprint besser eingeschätzt? Das ist eine der wichtigsten Fähigkeiten in Projekten." }))));
+}
+
+/* ---------- Datei ---------- */
+$("exp").onclick = function () {
+  var blob = new Blob([JSON.stringify(S, null, 1)], { type: "application/json" }), a = el("a", { href: URL.createObjectURL(blob), download: "Forschungsboard_" + S.team.name.replace(/[^A-Za-z0-9ÄÖÜäöüß_-]+/g, "_") + ".json" });
+  document.body.appendChild(a); a.click(); setTimeout(function () { document.body.removeChild(a); URL.revokeObjectURL(a.href); }, 500);
+  toast("Datei gesichert. Sie landet bei den Downloads oder in „Dateien“.");
+};
+$("newTeam").onclick = function () { save(); ask("Zurück zur Startseite? Euer Board bleibt in diesem Browser gespeichert.", showStart, "Zur Startseite"); };
+window.addEventListener("beforeunload", function () { if (S) save(); });
+
+/* ---------- Start der Seite ---------- */
+(function () {
+  if (importFromHash()) return;
+  var last = lsGet(KEY + "last"), b = last ? parseBoard(lsGet(KEY + last)) : null;
+  if (b) { openBoard(b); } else showStart();
+})();
+</script></body></html>
